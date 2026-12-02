@@ -117,10 +117,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Check Cargo Deny (crates/v1)
-        uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
         with:
           manifest-path: crates/v1/Cargo.toml
       - name: Check Cargo Deny (examples/tauri-v1)
-        uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
         with:
           manifest-path: examples/tauri-v1/Cargo.toml
