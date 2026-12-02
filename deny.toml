@@ -8,6 +8,9 @@ targets = [
 ]
 
 [advisories]
+# Disable this and split into multiple configs once
+# https://github.com/EmbarkStudios/cargo-deny/issues/541 is resolved
+unused-ignored-advisory = "allow"
 # Dependabot treats (transitive) unsound as security issue.
 # Reflect that in cargo deny.
 unsound = "all"
