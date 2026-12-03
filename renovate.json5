@@ -1,9 +1,9 @@
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
-  extends: ["config:base", ":disableDependencyDashboard", "helpers:pinGitHubActionDigests"],
-
-  // run Renovate bot once a month
-  schedule: ["* * 1 * *"],
+  "extends": ["config:recommended"],
+  "semanticCommitType": "chore",
+  "postUpdateOptions": ["pnpmDedupe"],
+  "rangeStrategy": "replace",
   "packageRules": [
     {
       "matchPackageNames": ["*"],
