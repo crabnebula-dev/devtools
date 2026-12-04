@@ -11,7 +11,7 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "11.25.0",
+      "version": "11.29.0",
       "onFail": "error"
     },
     "runtime": {
