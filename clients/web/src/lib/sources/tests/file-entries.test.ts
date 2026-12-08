@@ -1,4 +1,4 @@
-import { getEntryBytes } from "../file-entries";
+import { decodeFileName, encodeFileName, getEntryBytes } from "../file-entries";
 
 const length = 512;
 const getChunk = (len: number) =>
@@ -20,6 +20,18 @@ class SourcesClient {
 }
 
 describe("fileEntries", () => {
+  it.each([
+    "src/index.html",
+    "src/my file #1.ts",
+    "src/100% done.json",
+    "src/literal%2Fname.js",
+    "src/literal%DDD%25.txt",
+    "src/日本語.txt",
+  ])("round-trips the router-decoded path %s", (path) => {
+    const routerParam = decodeURIComponent(encodeFileName(path));
+    expect(decodeFileName(routerParam)).toBe(path);
+  });
+
   it("should get file entries with file size", async () => {
     // @ts-expect-error this is a test...
     const entry = await getEntryBytes(new SourcesClient(), "", length);

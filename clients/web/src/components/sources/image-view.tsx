@@ -1,25 +1,29 @@
-import { createMemo, Show } from "solid-js";
+import { createMemo, onCleanup, Show } from "solid-js";
 import { useConnection } from "~/context/connection-provider";
-import { decodeFileName, getEntryBytes } from "~/lib/sources/file-entries.ts";
+import { getEntryBytes } from "~/lib/sources/file-entries.ts";
 
 export function ImageView(props: { path: string; size: number; type: string }) {
   const { connectionStore } = useConnection();
   const bytes = createMemo(() =>
     getEntryBytes(
       connectionStore.client.sources,
-      decodeFileName(props.path),
+      props.path,
       props.size,
     ),
   );
 
-  const url = () => {
+  const url = createMemo(() => {
     const b = bytes();
 
     if (!b) return;
     const buffer = new Uint8Array(b.byteLength);
     buffer.set(b);
-    return URL.createObjectURL(new Blob([buffer.buffer], { type: props.type }));
-  };
+    const objectUrl = URL.createObjectURL(
+      new Blob([buffer.buffer], { type: props.type }),
+    );
+    onCleanup(() => URL.revokeObjectURL(objectUrl));
+    return objectUrl;
+  });
 
   return (
     <Show when={url()}>

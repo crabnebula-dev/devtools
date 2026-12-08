@@ -58,7 +58,7 @@ export function SourcePane() {
                 <ImageView
                   path={filePath()}
                   size={sizeHint()}
-                  type={resolvedContentType().replace("image/", "")}
+                  type={resolvedContentType()}
                 />
               </Match>
             </Switch>

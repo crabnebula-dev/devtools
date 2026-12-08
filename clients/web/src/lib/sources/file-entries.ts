@@ -6,17 +6,15 @@ import { Chunk } from "~/lib/proto/sources.ts";
 import { useMonitor } from "~/context/monitor-provider";
 import { useConnection } from "~/context/connection-provider";
 
-/**
- * Browsers and Routers decode URLs. Since a filename is a piece of a URL, this is breaking our decoding.
- * So we come up with a stamp (`%DDD`) to allow our sanitization to work without getting confused
- **/
-
 export function encodeFileName(path: string) {
-  return encodeURIComponent(path.replaceAll(".", "%DDD"));
+  return encodeURIComponent(path.replaceAll("%", "%25").replaceAll(".", "%DDD"));
 }
 
 export function decodeFileName(path: string) {
-  return decodeURIComponent(path).replaceAll("%DDD", ".");
+  // The router has already decoded the URI; undo only our path escapes.
+  return path.replace(/%DDD|%25/g, (escape) =>
+    escape === "%DDD" ? "." : "%",
+  );
 }
 
 export function awaitEntries(path: string) {
