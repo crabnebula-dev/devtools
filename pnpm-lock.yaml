@@ -231,8 +231,8 @@ importers:
         specifier: ^5.1
         version: 5.1.1(rollup@4.59.0)(supports-color@7.2.0)
       '@solid-primitives/map':
-        specifier: ^0.4.13
-        version: 0.4.13(solid-js@1.9.20)
+        specifier: ^0.7.0
+        version: 0.7.6(solid-js@1.9.20)
       '@solid-primitives/script-loader':
         specifier: ^2.3.2
         version: 2.3.2(solid-js@1.9.20)
@@ -1150,6 +1150,11 @@ packages:
     peerDependencies:
       solid-js: ^1.6.12
 
+  '@solid-primitives/map@0.7.6':
+    resolution: {integrity: sha512-YxrRFiaCo61vGkYyEWY+mwr/378Fy4K4LbObmKXAfSsMdyegoNNfyllGIisnwnXuNttvzjSNrvyxE3QUSDDE/A==}
+    peerDependencies:
+      solid-js: ^1.6.12
+
   '@solid-primitives/media@2.3.5':
     resolution: {integrity: sha512-LX9fB5WDaK87FMDtUB1qokBOfT2et9Uobv/zZaKLH9caFSz4+P70MBKEIBHcZQy+9MV5M2XvGYLTbLskjkzMjA==}
     peerDependencies:
@@ -1180,13 +1185,13 @@ packages:
     peerDependencies:
       solid-js: ^1.6.12
 
-  '@solid-primitives/trigger@1.2.3':
-    resolution: {integrity: sha512-Za2JebEiDyfamjmDwRaESYqBBYOlgYGzB8kHYH0QrkXyLf2qNADlKdGN+z3vWSLCTDcKxChS43Kssjuc0OZhng==}
+  '@solid-primitives/trigger@1.2.6':
+    resolution: {integrity: sha512-wxhhpVqNHYPzsocBmqXL/ihDJbd7HJdHlbFprwspTk+CdP9CBnbC4Zps7rv625zsYjEKeuzijCwtBSOc+XbSaQ==}
     peerDependencies:
       solid-js: ^1.6.12
 
-  '@solid-primitives/utils@6.4.0':
-    resolution: {integrity: sha512-AeGTBg8Wtkh/0s+evyLtP8piQoS4wyqqQaAFs2HJcFMMjYAtUgo+ZPduRXLjPlqKVc2ejeR544oeqpbn8Egn8A==}
+  '@solid-primitives/utils@6.4.3':
+    resolution: {integrity: sha512-pA2KlF4s+tQEFWB403KY7+iRxykvd6GFjzTazgGSV54hi+p+Q52cChe4kU2+z0ietQu67VmHh7xxNmU1NEqUnw==}
     peerDependencies:
       solid-js: ^1.6.12
 
@@ -4035,7 +4040,7 @@ snapshots:
       '@solid-primitives/media': 2.3.5(solid-js@1.9.20)
       '@solid-primitives/props': 3.2.3(solid-js@1.9.20)
       '@solid-primitives/refs': 1.1.3(solid-js@1.9.20)
-      '@solid-primitives/utils': 6.4.0(solid-js@1.9.20)
+      '@solid-primitives/utils': 6.4.3(solid-js@1.9.20)
       solid-js: 1.9.20
 
   '@nodelib/fs.scandir@2.1.5':
@@ -4332,7 +4337,7 @@ snapshots:
 
   '@solid-primitives/event-listener@2.4.5(solid-js@1.9.20)':
     dependencies:
-      '@solid-primitives/utils': 6.4.0(solid-js@1.9.20)
+      '@solid-primitives/utils': 6.4.3(solid-js@1.9.20)
       solid-js: 1.9.20
 
   '@solid-primitives/keyed@1.5.3(solid-js@1.9.20)':
@@ -4341,7 +4346,12 @@ snapshots:
 
   '@solid-primitives/map@0.4.13(solid-js@1.9.20)':
     dependencies:
-      '@solid-primitives/trigger': 1.2.3(solid-js@1.9.20)
+      '@solid-primitives/trigger': 1.2.6(solid-js@1.9.20)
+      solid-js: 1.9.20
+
+  '@solid-primitives/map@0.7.6(solid-js@1.9.20)':
+    dependencies:
+      '@solid-primitives/trigger': 1.2.6(solid-js@1.9.20)
       solid-js: 1.9.20
 
   '@solid-primitives/media@2.3.5(solid-js@1.9.20)':
@@ -4349,22 +4359,22 @@ snapshots:
       '@solid-primitives/event-listener': 2.4.5(solid-js@1.9.20)
       '@solid-primitives/rootless': 1.5.3(solid-js@1.9.20)
       '@solid-primitives/static-store': 0.1.3(solid-js@1.9.20)
-      '@solid-primitives/utils': 6.4.0(solid-js@1.9.20)
+      '@solid-primitives/utils': 6.4.3(solid-js@1.9.20)
       solid-js: 1.9.20
 
   '@solid-primitives/props@3.2.3(solid-js@1.9.20)':
     dependencies:
-      '@solid-primitives/utils': 6.4.0(solid-js@1.9.20)
+      '@solid-primitives/utils': 6.4.3(solid-js@1.9.20)
       solid-js: 1.9.20
 
   '@solid-primitives/refs@1.1.3(solid-js@1.9.20)':
     dependencies:
-      '@solid-primitives/utils': 6.4.0(solid-js@1.9.20)
+      '@solid-primitives/utils': 6.4.3(solid-js@1.9.20)
       solid-js: 1.9.20
 
   '@solid-primitives/rootless@1.5.3(solid-js@1.9.20)':
     dependencies:
-      '@solid-primitives/utils': 6.4.0(solid-js@1.9.20)
+      '@solid-primitives/utils': 6.4.3(solid-js@1.9.20)
       solid-js: 1.9.20
 
   '@solid-primitives/script-loader@2.3.2(solid-js@1.9.20)':
@@ -4373,15 +4383,15 @@ snapshots:
 
   '@solid-primitives/static-store@0.1.3(solid-js@1.9.20)':
     dependencies:
-      '@solid-primitives/utils': 6.4.0(solid-js@1.9.20)
+      '@solid-primitives/utils': 6.4.3(solid-js@1.9.20)
       solid-js: 1.9.20
 
-  '@solid-primitives/trigger@1.2.3(solid-js@1.9.20)':
+  '@solid-primitives/trigger@1.2.6(solid-js@1.9.20)':
     dependencies:
-      '@solid-primitives/utils': 6.4.0(solid-js@1.9.20)
+      '@solid-primitives/utils': 6.4.3(solid-js@1.9.20)
       solid-js: 1.9.20
 
-  '@solid-primitives/utils@6.4.0(solid-js@1.9.20)':
+  '@solid-primitives/utils@6.4.3(solid-js@1.9.20)':
     dependencies:
       solid-js: 1.9.20
 
