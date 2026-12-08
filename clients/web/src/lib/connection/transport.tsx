@@ -128,7 +128,7 @@ export function addStreamListeners(
 
     if (logsUpdate && logsUpdate.logEvents.length > 0) {
       setMonitorData((draft) => {
-        draft.logs = updateLogs(draft.logs, logsUpdate.logEvents);
+        updateLogs(draft.logs, logsUpdate.logEvents);
       });
       Sentry.setMeasurement(
         "droppedLogEvents",
@@ -149,7 +149,7 @@ export function addStreamListeners(
         monitorData.durations,
       );
       setMonitorData((draft) => {
-        draft.durations = durations;
+        Object.assign(draft.durations, durations);
       });
       Sentry.setMeasurement(
         "droppedSpanEvents",

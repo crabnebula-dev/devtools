@@ -10,10 +10,9 @@ export function updateLogs(prev: LogEvent[], update: LogEvent[]) {
     ? convertTimestampToNanoseconds(lastAddedAt)
     : 0;
 
-  return [
-    ...prev,
-    ...update.filter(
-      (log) => log.at && convertTimestampToNanoseconds(log.at) > lastNs,
-    ),
-  ];
+  for (const log of update) {
+    if (log.at && convertTimestampToNanoseconds(log.at) > lastNs) {
+      prev.push(log);
+    }
+  }
 }

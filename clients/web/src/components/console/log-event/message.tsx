@@ -2,7 +2,6 @@ import type { ProcessedLogEvent } from "~/lib/console/process-log-event-for-view
 import {
   createMemo,
   createSignal,
-  onCleanup,
   onSettled,
   Show,
   untrack,
@@ -32,9 +31,9 @@ export function Message(props: {
       );
     measure();
     window.addEventListener("resize", measure);
-    onCleanup(() => {
+    return () => {
       window.removeEventListener("resize", measure);
-    });
+    };
   });
 
   const { connectionStore } = useConnection();

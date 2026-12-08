@@ -100,7 +100,7 @@ export function MonitorProvider(props: ProviderProps) {
 
   const resetCalls = () => {
     setMonitorData((draft) => {
-      draft.durations = initialDurations();
+      Object.assign(draft.durations, initialDurations());
     });
 
     monitorData.spans.clear();
