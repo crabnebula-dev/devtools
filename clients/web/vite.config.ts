@@ -79,5 +79,10 @@ export default defineConfig({
     deps: {
       inline: ["@solidjs/testing-library"],
     },
+    server: {
+      deps: {
+        inline: ["@solid-primitives/map", "@solid-primitives/trigger"],
+      },
+    },
   },
 });
