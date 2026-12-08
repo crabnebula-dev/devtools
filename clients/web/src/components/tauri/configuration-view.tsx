@@ -1,7 +1,9 @@
-import { For, createEffect, Switch, Match } from "solid-js";
+import { For, createEffect, deep, snapshot, Switch, Match } from "solid-js";
 import { ConfigurationValue } from "./configuration-value";
-import { generateDescriptions } from "~/lib/tauri/tauri-conf-lib";
+import { buildSchemaMap } from "~/lib/tauri/build-schema-map";
 import { retrieveConfigurationByKey } from "~/lib/tauri/config/retrieve-configurations";
+import { useMonitor } from "~/context/monitor-provider";
+import { useConfiguration } from "./configuration-context";
 import { useParams } from "@solidjs/router";
 import { ConfigurationErrors } from "./configuration-errors";
 import { MissingConfigurationParameterDialog } from "./dialogs/missing-configuration-parameter-dialog";
@@ -11,6 +13,10 @@ import { TauriConfig } from "~/lib/tauri/config/tauri-conf";
 import { createMemo } from "solid-js";
 
 export function ConfigurationView() {
+  const { monitorData } = useMonitor();
+  const {
+    descriptions: { setDescriptions },
+  } = useConfiguration();
   const params = useParams<{
     config:
       | "loaded"
@@ -43,9 +49,12 @@ export function ConfigurationView() {
   });
 
   createEffect(
-    () => [params.selected, tab()] as const,
-    ([selected, data]) => {
-      if (data) generateDescriptions(selected, data);
+    // Schemas are immutable and replaced as a whole when the Tauri version changes.
+    () => [params.selected, deep(tab()), snapshot(monitorData.schema)] as const,
+    ([selected, data, schema]) => {
+      if (data) {
+        setDescriptions(buildSchemaMap(schema ?? {}, { [selected]: data }));
+      }
     },
   );
 

@@ -65,8 +65,8 @@ export default function Entry() {
       {(routerProps) => (
         <Errored
           fallback={(error) => {
-            Sentry.captureException(error);
-            return <ErrorRoot error={error} />;
+            Sentry.captureException(error());
+            return <ErrorRoot error={error()} />;
           }}
         >
           {routerProps.children}
