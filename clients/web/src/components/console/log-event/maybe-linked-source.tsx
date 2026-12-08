@@ -8,11 +8,7 @@ export function MaybeLinkedSource(props: {
   class: string;
   children: Element;
 }) {
-  const {
-    connectionStore: { host, port },
-  } = useConnection();
-
-  const baseSources = `/dash/${host}/${port}/sources/`;
+  const { connectionStore } = useConnection();
 
   return (
     <Show
@@ -22,7 +18,7 @@ export function MaybeLinkedSource(props: {
       {(path) => (
         <a
           href={
-            baseSources +
+            `/dash/${connectionStore.host}/${connectionStore.port}/sources/` +
             encodeFileName(path()) +
             (props.lineNumber ? `#${props.lineNumber}` : "")
           }

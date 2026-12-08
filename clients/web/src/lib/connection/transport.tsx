@@ -4,7 +4,7 @@ import { InstrumentClient } from "~/lib/proto/instrument.client";
 import { TauriClient } from "~/lib/proto/tauri.client";
 import { SourcesClient } from "~/lib/proto/sources.client.ts";
 import { MetadataClient } from "../proto/meta.client";
-import { StoreSetter, createStore } from "solid-js";
+import { StoreSetter, createStore, markRaw } from "solid-js";
 import {
   HealthCheckRequest,
   HealthCheckResponse_ServingStatus,
@@ -71,16 +71,16 @@ export function connect(url: string) {
   const connectionStore = {
     serviceUrl: url,
     abortController,
-    client: {
+    client: markRaw({
       tauri: tauriClient,
       health: healthClient,
       instrument: instrumentClient,
       sources: sourcesClient,
       meta: metaClient,
-    },
-    stream: {
+    }),
+    stream: markRaw({
       update: updateStream,
-    },
+    }),
   };
 
   return connectionStore;
@@ -100,7 +100,7 @@ export function addStreamListeners(
   setMonitorData: StoreSetter<MonitorData>,
   monitorData: MonitorData,
 ) {
-  stream.responses.onMessage((update) => {
+  return stream.responses.onMessage((update) => {
     setMonitorData((draft) => {
       draft.health = 1;
     });

@@ -16,10 +16,10 @@ type Props = {
 };
 
 export default function Layout(props: Props) {
-  const { host, port } = useParams<RouteParams>();
+  const params = useParams<RouteParams>();
 
   return (
-    <ConnectionProvider host={host} port={port}>
+    <ConnectionProvider host={params.host} port={params.port}>
       <MonitorProvider>
         <header class="grid">
           <Navigation />

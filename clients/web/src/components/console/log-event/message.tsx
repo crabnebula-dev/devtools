@@ -37,9 +37,7 @@ export function Message(props: {
     });
   });
 
-  const {
-    connectionStore: { host, port },
-  } = useConnection();
+  const { connectionStore } = useConnection();
 
   const message = createMemo(() => props.processedEvent.message);
 
@@ -48,7 +46,7 @@ export function Message(props: {
       <span class="group-hover:text-white text-slate-300 transition-colors relative">
         <Show when={props.showLinks && props.processedEvent.parent}>
           <a
-            href={`/dash/${host}/${port}/calls?span=${props.processedEvent.parent}`}
+            href={`/dash/${connectionStore.host}/${connectionStore.port}/calls?span=${props.processedEvent.parent}`}
             class="text-slate-400 group-hover:text-white absolute -left-6 top-1/2 -translate-y-1/2"
           >
             <span class="size-4 hover:scale-125 inline-block">

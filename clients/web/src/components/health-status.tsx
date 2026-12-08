@@ -2,7 +2,6 @@ import { HealthCheckResponse_ServingStatus } from "~/lib/proto/health";
 import { Show, createEffect, createSignal, onSettled } from "solid-js";
 import { ErrorDialog } from "./dialogs/error-dialog";
 import {
-  addStreamListeners,
   connect,
   checkConnection,
 } from "~/lib/connection/transport";
@@ -128,13 +127,7 @@ export function HealthStatus() {
 
     setConnection(() => newConnection);
 
-    addStreamListeners(
-      connectionStore.stream.update,
-      setMonitorData,
-      monitorData,
-    );
-
-    connectionStore.stream.update.responses.onError(updateErrorHandler);
+    newConnection.stream.update.responses.onError(updateErrorHandler);
   }
 
   const { connectionStore, setConnection } = useConnection();

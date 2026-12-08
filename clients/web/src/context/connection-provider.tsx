@@ -1,8 +1,7 @@
 import {
   Element,
   createContext,
-  onCleanup,
-  untrack,
+  createEffect,
   useContext,
   createMemo,
   Show,
@@ -28,27 +27,29 @@ export function useConnection() {
 }
 
 export function ConnectionProvider(props: ProviderProps) {
-  const url = untrack(() => `http://${props.host}:${props.port}`);
-
   const fetchConnection = async () => {
+    const host = props.host;
+    const port = props.port;
+    const url = `http://${host}:${port}`;
     const ping = (await checkConnection(url)).status;
 
     if (!(ping === "success")) {
       return undefined;
     }
 
-    return setup(url, props.host, props.port);
+    return setup(url, host, port);
   };
 
   const connection = createMemo(fetchConnection);
 
-  onCleanup(() => {
-    connection()?.connectionStore.abortController.abort();
+  createEffect(connection, (value) => () => {
+    value?.connectionStore.abortController.abort();
   });
 
   return (
     <Loading fallback={<Loader />}>
       <Show
+        keyed
         when={connection()}
         fallback={
           <ErrorRoot
@@ -58,7 +59,7 @@ export function ConnectionProvider(props: ProviderProps) {
         }
       >
         {(resolvedConnection) => (
-          <ConnectionContext value={resolvedConnection()}>
+          <ConnectionContext value={resolvedConnection}>
             {props.children}
           </ConnectionContext>
         )}

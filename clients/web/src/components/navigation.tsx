@@ -32,7 +32,7 @@ const TABS = [
 ];
 
 export function Navigation() {
-  const { host, port } = useParams<Record<"host" | "port", string>>();
+  const params = useParams<Record<"host" | "port", string>>();
   const location = useLocation();
   const { monitorData } = useMonitor();
   return (
@@ -64,14 +64,14 @@ export function Navigation() {
                     e.currentTarget.click();
                   }}
                   draggable={false}
-                  href={tab.url(host, port)}
+                  href={tab.url(params.host, params.port)}
                   class={
                     styles.tab +
                     styles.genericHover +
                     styles.genericActive +
                     styles.genericTrans +
-                    (location.pathname === tab.url(host, port) ||
-                    location.pathname.startsWith(`${tab.url(host, port)}/`)
+                    (location.pathname === tab.url(params.host, params.port) ||
+                    location.pathname.startsWith(`${tab.url(params.host, params.port)}/`)
                       ? styles.tabActive
                       : styles.tabInactive)
                   }

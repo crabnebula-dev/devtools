@@ -1,4 +1,4 @@
-import { createMemo } from "solid-js";
+import { createMemo, type Accessor } from "solid-js";
 import { TauriClient } from "~/lib/proto/tauri.client";
 import { MetadataClient } from "~/lib/proto/meta.client";
 import {
@@ -6,9 +6,9 @@ import {
   HealthCheckResponse_ServingStatus,
 } from "~/lib/proto/health";
 
-export function getTauriConfig(client: TauriClient) {
+export function getTauriConfig(client: Accessor<TauriClient>) {
   const config = createMemo(async () => {
-    const buffer = await client.getConfig({});
+    const buffer = await client().getConfig({});
     try {
       return JSON.parse(buffer.response.raw);
     } catch (e) {
@@ -18,10 +18,11 @@ export function getTauriConfig(client: TauriClient) {
   return [config] as const;
 }
 
-export function getTauriMetrics(client: TauriClient) {
+export function getTauriMetrics(client: Accessor<TauriClient>) {
   const metrics = createMemo(async () => {
+    const currentClient = client();
     try {
-      const a = await client.getMetrics({});
+      const a = await currentClient.getMetrics({});
       return a.response;
     } catch (e) {
       throw new Error("failed parsing Tauri metrics", { cause: e });
@@ -30,10 +31,11 @@ export function getTauriMetrics(client: TauriClient) {
   return [metrics] as const;
 }
 
-export function getVersions(client: TauriClient) {
+export function getVersions(client: Accessor<TauriClient>) {
   const versions = createMemo(async () => {
+    const currentClient = client();
     try {
-      const a = await client.getVersions({});
+      const a = await currentClient.getVersions({});
       return a.response;
     } catch (e) {
       throw new Error("failed parsing Tauri versions", { cause: e });
@@ -42,10 +44,11 @@ export function getVersions(client: TauriClient) {
   return [versions] as const;
 }
 
-export function getMetadata(client: MetadataClient) {
+export function getMetadata(client: Accessor<MetadataClient>) {
   const metadata = createMemo(async () => {
+    const currentClient = client();
     try {
-      const a = await client.getAppMetadata({});
+      const a = await currentClient.getAppMetadata({});
       return a.response;
     } catch (e) {
       throw new Error("failed parsing app metadata", { cause: e });

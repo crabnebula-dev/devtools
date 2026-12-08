@@ -40,16 +40,19 @@ export function useMonitor() {
 export function MonitorProvider(props: ProviderProps) {
   const { connectionStore } = useConnection();
   const [monitorData, setMonitorData] = createStore(initialMonitorData);
-  const [tauriMetrics] = getTauriMetrics(connectionStore.client.tauri);
-  const [appMetadata] = getMetadata(connectionStore.client.meta);
-  const [tauriConfig] = getTauriConfig(connectionStore.client.tauri);
-  const [tauriVersions] = getVersions(connectionStore.client.tauri);
+  const [tauriMetrics] = getTauriMetrics(() => connectionStore.client.tauri);
+  const [appMetadata] = getMetadata(() => connectionStore.client.meta);
+  const [tauriConfig] = getTauriConfig(() => connectionStore.client.tauri);
+  const [tauriVersions] = getVersions(() => connectionStore.client.tauri);
   const tauriConfigStore = createMemo(async () => {
+    const sources = connectionStore.client.sources;
     const [config, versions] = await Promise.all([
       tauriConfig(),
       tauriVersions(),
     ]);
-    return config && versions ? loadConfigurations(config, versions) : undefined;
+    return config && versions
+      ? loadConfigurations(config, versions, sources)
+      : undefined;
   });
 
   createEffect(() => tauriConfig(), (config) => {
@@ -90,10 +93,9 @@ export function MonitorProvider(props: ProviderProps) {
     }
   });
 
-  addStreamListeners(
-    connectionStore.stream.update,
-    setMonitorData,
-    monitorData,
+  createEffect(
+    () => ({ stream: connectionStore.stream.update }),
+    ({ stream }) => addStreamListeners(stream, setMonitorData, monitorData),
   );
 
   const resetCalls = () => {

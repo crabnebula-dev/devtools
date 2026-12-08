@@ -36,9 +36,7 @@ type DirectoryProps = {
 
 export function Directory(props: DirectoryProps) {
   const { monitorData } = useMonitor();
-  const {
-    connectionStore: { host, port },
-  } = useConnection();
+  const { connectionStore } = useConnection();
   const location = useLocation();
   const path = untrack(() =>
     props.parent ? `${props.parent}/${props.defaultPath}` : props.defaultPath,
@@ -99,15 +97,16 @@ export function Directory(props: DirectoryProps) {
                 </Collapsible>
               );
             } else {
-              const href = `/dash/${host}/${port}/sources/${encodeFileName(
-                absolutePath,
-              )}?sizeHint=${child.size}`;
+              const href = () =>
+                `/dash/${connectionStore.host}/${connectionStore.port}/sources/${encodeFileName(
+                  absolutePath,
+                )}?sizeHint=${child.size}`;
               return (
                 <a
                   draggable={false}
-                  href={href}
+                  href={href()}
                   class={
-                    location.pathname === href.split("?")[0]
+                    location.pathname === href().split("?")[0]
                       ? "filter saturate-1" + styles.hierarchyActive
                       : "filter saturate-[0.6] opacity-70"
                   }

@@ -28,7 +28,7 @@ export function Sidebar() {
 function Config(props: { config: ConfigurationObject }) {
   const basePath = getTauriTabBasePath();
   const location = useLocation();
-  const configHref = () => `${basePath}/${props.config.key}/`;
+  const configHref = () => `${basePath()}/${props.config.key}/`;
 
   return (
     <section
@@ -41,12 +41,7 @@ function Config(props: { config: ConfigurationObject }) {
         <div class="w-5 h-5">
           <FileIcon path="tauri.conf.json" />
         </div>
-        <Show
-          when={hasProductName(props.config.data)}
-          fallback={"Untitled App"}
-        >
-          {(productName) => productName()}
-        </Show>
+        {hasProductName(props.config.data) || "Untitled App"}
       </div>
       <a
         draggable={false}
@@ -59,14 +54,14 @@ function Config(props: { config: ConfigurationObject }) {
         <ul>
           <For each={Object.entries(props.config.data ?? {})}>
             {([name]) => {
-              const href = `${basePath}/${props.config.key}/${name}?size=${props.config.size}`;
-              const isActive = location.pathname === href.split("?")[0];
+              const href = () =>
+                `${basePath()}/${props.config.key}/${name}?size=${props.config.size}`;
               return (
                 <a
                   draggable={false}
-                  href={href}
+                  href={href()}
                   class={
-                    isActive
+                    location.pathname === href().split("?")[0]
                       ? "filter saturate-1" + styles.hierarchyActive
                       : "filter saturate-[0.1] opacity-70"
                   }
