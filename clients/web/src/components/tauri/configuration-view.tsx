@@ -42,11 +42,12 @@ export function ConfigurationView() {
     return currentTab;
   });
 
-  createEffect(() => {
-    const data = tab();
-    if (!data) return;
-    generateDescriptions(params.selected, data);
-  });
+  createEffect(
+    () => [params.selected, tab()] as const,
+    ([selected, data]) => {
+      if (data) generateDescriptions(selected, data);
+    },
+  );
 
   return (
     <div class="h-full w-full">

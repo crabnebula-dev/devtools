@@ -1,6 +1,6 @@
 import { UnknownView } from "~/components/sources/unknown-view.tsx";
 import { ImageView } from "~/components/sources/image-view.tsx";
-import { Match, Show, Suspense, Switch, createMemo } from "solid-js";
+import { Match, Show, Loading, Switch, createMemo } from "solid-js";
 import { useParams, useSearchParams } from "@solidjs/router";
 import { decodeFileName, guessContentType } from "~/lib/sources/file-entries";
 import CodeView from "./code-view";
@@ -15,7 +15,10 @@ export function SourcePane() {
   const [searchParams] = useSearchParams();
 
   const contentType = () => guessContentType(filePath());
-  const sizeHint = () => parseInt(searchParams.sizeHint ?? "0");
+  const sizeHint = () => {
+    const value = searchParams.sizeHint;
+    return parseInt(Array.isArray(value) ? (value[0] ?? "0") : (value ?? "0"));
+  };
 
   const location = useLocation();
 
@@ -34,7 +37,7 @@ export function SourcePane() {
         </div>
       }
     >
-      <Suspense fallback={<Loader />}>
+      <Loading fallback={<Loader />}>
         <Show when={contentType()} fallback={<UnknownView path={filePath()} />}>
           {(resolvedContentType) => (
             <Switch fallback={<UnknownView path={filePath()} />}>
@@ -61,7 +64,7 @@ export function SourcePane() {
             </Switch>
           )}
         </Show>
-      </Suspense>
+      </Loading>
     </Show>
   );
 }

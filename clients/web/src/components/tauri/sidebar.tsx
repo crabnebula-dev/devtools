@@ -1,11 +1,11 @@
-import { For, Suspense, Show } from "solid-js";
+import { For, Loading, Show } from "solid-js";
 import { FileIcon } from "~/components/icons/ide-icons";
-import { A } from "@solidjs/router";
 import { type ConfigurationObject } from "~/lib/tauri/config/retrieve-configurations";
 import { Loader } from "~/components/loader";
 import { getTauriTabBasePath } from "~/lib/tauri/get-tauri-tab-base-path";
 import { useMonitor } from "~/context/monitor-provider";
 import { TauriConfig } from "~/lib/tauri/config/tauri-conf";
+import { useLocation } from "@solidjs/router";
 
 import * as styles from "~/css/styles.ts";
 
@@ -14,19 +14,21 @@ export function Sidebar() {
 
   return (
     <>
-      <Suspense fallback={<Loader />}>
+      <Loading fallback={<Loader />}>
         <div class={"flex flex-col h-full" + styles.surface}>
           <For each={monitorData.tauriConfigStore?.configs}>
             {(child) => <Config config={child} />}
           </For>
         </div>
-      </Suspense>
+      </Loading>
     </>
   );
 }
 
 function Config(props: { config: ConfigurationObject }) {
   const basePath = getTauriTabBasePath();
+  const location = useLocation();
+  const configHref = () => `${basePath}/${props.config.key}/`;
 
   return (
     <section
@@ -46,31 +48,38 @@ function Config(props: { config: ConfigurationObject }) {
           {(productName) => productName()}
         </Show>
       </div>
-      <A
+      <a
         draggable={false}
-        href={`${basePath}/${props.config.key}/`}
-        activeClass="text-white"
+        href={configHref()}
+        class={location.pathname === configHref() ? "text-white" : undefined}
       >
         <Show when={props.config.error}>⚠</Show>
-      </A>
+      </a>
       <nav>
         <ul>
           <For each={Object.entries(props.config.data ?? {})}>
-            {([name]) => (
-              <A
-                draggable={false}
-                href={`${basePath}/${props.config.key}/${name}?size=${props.config.size}`}
-                activeClass={"filter saturate-1" + styles.hierarchyActive}
-                inactiveClass={"filter saturate-[0.1] opacity-70"}
-              >
+            {([name]) => {
+              const href = `${basePath}/${props.config.key}/${name}?size=${props.config.size}`;
+              const isActive = location.pathname === href.split("?")[0];
+              return (
+                <a
+                  draggable={false}
+                  href={href}
+                  class={
+                    isActive
+                      ? "filter saturate-1" + styles.hierarchyActive
+                      : "filter saturate-[0.1] opacity-70"
+                  }
+                >
                 <li class={styles.hierarchyItem}>
                   <div class={styles.hierarchyIcon}>
                     <FileIcon path=".json" />
                   </div>
                   {name}
                 </li>
-              </A>
-            )}
+                </a>
+              );
+            }}
           </For>
         </ul>
       </nav>

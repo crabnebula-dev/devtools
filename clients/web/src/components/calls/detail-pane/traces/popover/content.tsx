@@ -1,5 +1,5 @@
 import type { Span } from "~/lib/connection/monitor";
-import { Popover } from "@kobalte/core";
+import { Popover } from "@kobalte/core/popover";
 import { processFieldValue } from "~/lib/span/process-field-value";
 import { For } from "solid-js";
 import { Content as ToolTipContent } from "./tool-tip/content";

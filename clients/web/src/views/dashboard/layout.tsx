@@ -5,7 +5,7 @@ import { Logo } from "~/components/crabnebula-logo";
 import { DisconnectButton } from "~/components/disconnect-button";
 import { MonitorProvider } from "~/context/monitor-provider";
 import { ConnectionProvider } from "~/context/connection-provider";
-import { type JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
 
 import * as styles from "~/css/styles.ts";
 

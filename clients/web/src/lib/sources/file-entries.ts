@@ -1,5 +1,5 @@
 import { SourcesClient } from "~/lib/proto/sources.client.ts";
-import { createResource } from "solid-js";
+import { createMemo, refresh } from "solid-js";
 import { Entry } from "~/lib/proto/sources.ts";
 import { RpcOutputStream } from "@protobuf-ts/runtime-rpc";
 import { Chunk } from "~/lib/proto/sources.ts";
@@ -20,7 +20,7 @@ export function decodeFileName(path: string) {
 }
 
 export function awaitEntries(path: string) {
-  return createResource(async () => {
+  const entries = createMemo(async () => {
     const { monitorData } = useMonitor();
     const { connectionStore } = useConnection();
 
@@ -42,6 +42,7 @@ export function awaitEntries(path: string) {
       throw new Error(`Failed to list entries for path ${path}`, { cause: e });
     }
   });
+  return [entries, { refetch: () => refresh(entries) }] as const;
 }
 
 export async function getEntryBytes(

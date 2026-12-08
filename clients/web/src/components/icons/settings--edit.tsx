@@ -10,7 +10,7 @@ export default function SettingsEdit() {
       width="32px"
       height="32px"
       viewBox="0 0 32 32"
-      style={{ "enable-background": "new 0 0 32 32" }}
+      enable-background="new 0 0 32 32"
     >
       <rect x="2" y="26" width="28" height="2" />
       <path

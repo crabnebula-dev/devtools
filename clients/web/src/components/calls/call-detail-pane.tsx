@@ -8,10 +8,11 @@ export function CallDetailPane() {
   const [searchParams] = useSearchParams();
   const { monitorData } = useMonitor();
 
-  const call = () =>
-    searchParams.span
-      ? monitorData.spans.get(BigInt(searchParams.span))
-      : undefined;
+  const call = () => {
+    const span = searchParams.span;
+    const spanId = Array.isArray(span) ? span[0] : span;
+    return spanId ? monitorData.spans.get(BigInt(spanId)) : undefined;
+  };
 
   return (
     <Show

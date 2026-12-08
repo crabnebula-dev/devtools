@@ -1,4 +1,4 @@
-import { Tooltip } from "@kobalte/core";
+import { Tooltip } from "@kobalte/core/tooltip";
 import { Show } from "solid-js";
 import { useCalls } from "../calls-context";
 
@@ -6,7 +6,7 @@ export function CallsScaleSlider() {
   const callsContext = useCalls();
   return (
     <div class={"flex items-center gap-2"}>
-      <Tooltip.Root>
+      <Tooltip>
         <Tooltip.Trigger>
           <span class="flex items-center gap-1 text-sm text-gray-300">
             Scale
@@ -20,7 +20,7 @@ export function CallsScaleSlider() {
             Concurrency may appear skewed when spans are scaled.
           </div>
         </Tooltip.Content>
-      </Tooltip.Root>
+      </Tooltip>
       <input
         type="range"
         min={1}

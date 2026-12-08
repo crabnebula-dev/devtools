@@ -1,4 +1,4 @@
-import { createResource } from "solid-js";
+import { createMemo } from "solid-js";
 import {
   createHighlighter,
   type SupportedLanguages,
@@ -14,7 +14,7 @@ type Props = {
 
 export function CodeHighlighter(props: Props) {
   // The used highlighter does not change at all atm so it does not need to be coupled
-  const [highlighter] = createResource(() => createHighlighter());
+  const highlighter = createMemo(() => createHighlighter());
 
   const html = (
     text: string | undefined,

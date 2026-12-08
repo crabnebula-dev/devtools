@@ -1,6 +1,6 @@
 import { findLineNumberByKey } from "~/lib/tauri/tauri-conf-lib";
 import { useConfiguration } from "./configuration-context";
-import { Show, Suspense } from "solid-js";
+import { Show, Loading } from "solid-js";
 import { Loader } from "../loader";
 import { useParams } from "@solidjs/router";
 import { retrieveConfigurationByKey } from "~/lib/tauri/config/retrieve-configurations";
@@ -28,13 +28,13 @@ export function JsonView() {
         }
       >
         <div class="min-h-full h-max min-w-full w-max bg-black bg-opacity-50">
-          <Suspense fallback={<Loader />}>
+          <Loading fallback={<Loader />}>
             <CodeHighlighter
               text={config()?.raw}
               lang="json"
               highlightedLine={lineNumber()}
             />
-          </Suspense>
+          </Loading>
         </div>
       </Show>
     </Show>

@@ -1,4 +1,4 @@
-import { createResource } from "solid-js";
+import { createMemo } from "solid-js";
 import { TauriClient } from "~/lib/proto/tauri.client";
 import { MetadataClient } from "~/lib/proto/meta.client";
 import {
@@ -7,7 +7,7 @@ import {
 } from "~/lib/proto/health";
 
 export function getTauriConfig(client: TauriClient) {
-  return createResource(client, async () => {
+  const config = createMemo(async () => {
     const buffer = await client.getConfig({});
     try {
       return JSON.parse(buffer.response.raw);
@@ -15,10 +15,11 @@ export function getTauriConfig(client: TauriClient) {
       throw new Error("failed parsing Tauri config", { cause: e });
     }
   });
+  return [config] as const;
 }
 
 export function getTauriMetrics(client: TauriClient) {
-  return createResource(client, async () => {
+  const metrics = createMemo(async () => {
     try {
       const a = await client.getMetrics({});
       return a.response;
@@ -26,10 +27,11 @@ export function getTauriMetrics(client: TauriClient) {
       throw new Error("failed parsing Tauri metrics", { cause: e });
     }
   });
+  return [metrics] as const;
 }
 
 export function getVersions(client: TauriClient) {
-  return createResource(client, async () => {
+  const versions = createMemo(async () => {
     try {
       const a = await client.getVersions({});
       return a.response;
@@ -37,10 +39,11 @@ export function getVersions(client: TauriClient) {
       throw new Error("failed parsing Tauri versions", { cause: e });
     }
   });
+  return [versions] as const;
 }
 
 export function getMetadata(client: MetadataClient) {
-  return createResource(client, async () => {
+  const metadata = createMemo(async () => {
     try {
       const a = await client.getAppMetadata({});
       return a.response;
@@ -48,6 +51,7 @@ export function getMetadata(client: MetadataClient) {
       throw new Error("failed parsing app metadata", { cause: e });
     }
   });
+  return [metadata] as const;
 }
 
 export function getHealthStatus(res: HealthCheckResponse) {

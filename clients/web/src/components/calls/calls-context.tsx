@@ -1,14 +1,14 @@
-import { createContext, useContext, JSXElement, createSignal } from "solid-js";
+import { createContext, useContext, Element, createSignal } from "solid-js";
 
 type CallsContextType = ReturnType<typeof makeCallsContext>;
 const CallsContext = createContext<CallsContextType>();
 
-export function CallsContextProvider(props: { children: JSXElement }) {
+export function CallsContextProvider(props: { children: Element }) {
   const callsContext = makeCallsContext();
   return (
-    <CallsContext.Provider value={callsContext}>
+    <CallsContext value={callsContext}>
       {props.children}
-    </CallsContext.Provider>
+    </CallsContext>
   );
 }
 

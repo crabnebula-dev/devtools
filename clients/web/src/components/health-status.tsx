@@ -1,12 +1,11 @@
 import { HealthCheckResponse_ServingStatus } from "~/lib/proto/health";
-import { Show, createEffect, createSignal, onMount, batch } from "solid-js";
+import { Show, createEffect, createSignal, onSettled } from "solid-js";
 import { ErrorDialog } from "./dialogs/error-dialog";
 import {
   addStreamListeners,
   connect,
   checkConnection,
 } from "~/lib/connection/transport";
-import { reconcile } from "solid-js/store";
 import { useConnection } from "~/context/connection-provider";
 import { useMonitor } from "~/context/monitor-provider";
 import { ReconnectDisplay } from "./reconnect-display";
@@ -36,7 +35,9 @@ export function HealthStatus() {
   const updateErrorHandler = () => {
     console.error("an error happened on Updates Stream");
 
-    setMonitorData("health", 0);
+    setMonitorData((draft) => {
+      draft.health = 0;
+    });
     setConnectionDead(true);
 
     /** cleanup possible connections */
@@ -109,19 +110,23 @@ export function HealthStatus() {
 
   function reconnect() {
     /** set all open spans to aborted */
-    batch(() => {
-      monitorData.spans.forEach((span) => {
-        if (span.closedAt === -1) {
-          span.aborted = true;
-          monitorData.spans.set(span.id, span);
-        }
-      });
+    monitorData.spans.forEach((span) => {
+      if (span.closedAt === -1) {
+        span.aborted = true;
+        monitorData.spans.set(span.id, span);
+      }
     });
-    setMonitorData("durations", { openSpans: 0 });
+    setMonitorData((draft) => {
+      draft.durations.openSpans = 0;
+    });
 
-    const newConnection = connect(connectionStore.serviceUrl);
+    const newConnection = {
+      ...connect(connectionStore.serviceUrl),
+      host: connectionStore.host,
+      port: connectionStore.port,
+    };
 
-    setConnection(reconcile(newConnection, { merge: false }));
+    setConnection(() => newConnection);
 
     addStreamListeners(
       connectionStore.stream.update,
@@ -136,15 +141,18 @@ export function HealthStatus() {
   const { monitorData, setMonitorData } = useMonitor();
   const [isConnectionDead, setConnectionDead] = createSignal(false);
 
-  onMount(() => {
+  onSettled(() => {
     connectionStore.stream.update.responses.onError(updateErrorHandler);
   });
 
-  createEffect(() => {
-    if (monitorData.health === 1 && isConnectionDead()) {
+  createEffect(
+    () => [monitorData.health, isConnectionDead()] as const,
+    ([health, connectionDead]) => {
+      if (health === 1 && connectionDead) {
       setConnectionDead(false);
-    }
-  });
+      }
+    },
+  );
 
   return (
     <section>

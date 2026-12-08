@@ -4,8 +4,7 @@ import { InstrumentClient } from "~/lib/proto/instrument.client";
 import { TauriClient } from "~/lib/proto/tauri.client";
 import { SourcesClient } from "~/lib/proto/sources.client.ts";
 import { MetadataClient } from "../proto/meta.client";
-import { SetStoreFunction, createStore } from "solid-js/store";
-import { batch } from "solid-js";
+import { StoreSetter, createStore } from "solid-js";
 import {
   HealthCheckRequest,
   HealthCheckResponse_ServingStatus,
@@ -98,13 +97,17 @@ type UpdateStream = ReturnType<typeof connect>["stream"]["update"];
 
 export function addStreamListeners(
   stream: UpdateStream,
-  setMonitorData: SetStoreFunction<MonitorData>,
+  setMonitorData: StoreSetter<MonitorData>,
   monitorData: MonitorData,
 ) {
   stream.responses.onMessage((update) => {
-    setMonitorData("health", 1);
+    setMonitorData((draft) => {
+      draft.health = 1;
+    });
     if (update.newMetadata.length > 0) {
-      setMonitorData("metadata", (prev) => updateSpanMetadata(prev, update));
+      setMonitorData((draft) => {
+        draft.metadata = updateSpanMetadata(draft.metadata, update);
+      });
     }
 
     const errorMetadata = new Set(
@@ -124,7 +127,9 @@ export function addStreamListeners(
     );
 
     if (logsUpdate && logsUpdate.logEvents.length > 0) {
-      setMonitorData("logs", (prev) => updateLogs(prev, logsUpdate.logEvents));
+      setMonitorData((draft) => {
+        draft.logs = updateLogs(draft.logs, logsUpdate.logEvents);
+      });
       Sentry.setMeasurement(
         "droppedLogEvents",
         Number(logsUpdate.droppedEvents),
@@ -135,16 +140,16 @@ export function addStreamListeners(
     const spansUpdate = update.spansUpdate;
 
     if (spansUpdate && spansUpdate.spanEvents.length > 0) {
-      batch(() => {
-        const durations = updatedSpans(
-          errorMetadata,
-          errorEventParents,
-          monitorData.spans,
-          spansUpdate.spanEvents,
-          monitorData.metadata,
-          monitorData.durations,
-        );
-        setMonitorData("durations", durations);
+      const durations = updatedSpans(
+        errorMetadata,
+        errorEventParents,
+        monitorData.spans,
+        spansUpdate.spanEvents,
+        monitorData.metadata,
+        monitorData.durations,
+      );
+      setMonitorData((draft) => {
+        draft.durations = durations;
       });
       Sentry.setMeasurement(
         "droppedSpanEvents",

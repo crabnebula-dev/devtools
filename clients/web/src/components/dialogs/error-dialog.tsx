@@ -1,14 +1,14 @@
-import { type JSXElement, mergeProps } from "solid-js";
+import { type Element, merge } from "solid-js";
 import { Dialog } from "~/base-components/dialog";
-import { AlertDialog } from "@kobalte/core";
+import { AlertDialog } from "@kobalte/core/alert-dialog";
 
 type Props = {
   title?: string;
-  children: JSXElement;
+  children: Element;
 };
 
 export function ErrorDialog(p: Props) {
-  const props = mergeProps({ title: "Alert" }, p);
+  const props = merge({ title: "Alert" }, p);
   return (
     <Dialog
       title={props.title}

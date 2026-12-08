@@ -1,5 +1,5 @@
-import { JSX } from "solid-js";
-import { ToggleButton } from "@kobalte/core";
+import { JSX } from "@solidjs/web";
+import { ToggleButton } from "@kobalte/core/toggle-button";
 
 type FilterToggleProps = {
   children: JSX.Element;
@@ -11,7 +11,7 @@ type FilterToggleProps = {
 
 export function FilterToggle(props: FilterToggleProps) {
   return (
-    <ToggleButton.Root
+    <ToggleButton
       defaultPressed={props.defaultPressed}
       aria-label={props["aria-label"]}
       class={props.stylesOverride}
@@ -22,6 +22,6 @@ export function FilterToggle(props: FilterToggleProps) {
           {props.children}
         </span>
       )}
-    </ToggleButton.Root>
+    </ToggleButton>
   );
 }

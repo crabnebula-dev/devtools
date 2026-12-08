@@ -1,9 +1,9 @@
-import type { JSXElement } from "solid-js";
+import type { Element } from "solid-js";
 
 export function TableCell(props: {
   title: string;
   height: number;
-  children?: JSXElement;
+  children?: Element;
 }) {
   return (
     <td title={props.title}>

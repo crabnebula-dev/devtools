@@ -1,12 +1,12 @@
 import {
-  type JSXElement,
+  type Element,
   createEffect,
+  createMemo,
   Show,
   createContext,
   useContext,
-  createResource,
 } from "solid-js";
-import { SetStoreFunction, createStore } from "solid-js/store";
+import { StoreSetter, createStore } from "solid-js";
 import {
   getMetadata,
   getTauriConfig,
@@ -21,12 +21,12 @@ import { initialDurations } from "~/lib/connection/monitor";
 import { loadConfigurations } from "~/lib/tauri/config/retrieve-configurations";
 
 type ProviderProps = {
-  children: JSXElement;
+  children: Element;
 };
 
 const MonitorContext = createContext<{
   monitorData: MonitorData;
-  setMonitorData: SetStoreFunction<MonitorData>;
+  setMonitorData: StoreSetter<MonitorData>;
   resetCalls: () => void;
 }>();
 
@@ -44,43 +44,49 @@ export function MonitorProvider(props: ProviderProps) {
   const [appMetadata] = getMetadata(connectionStore.client.meta);
   const [tauriConfig] = getTauriConfig(connectionStore.client.tauri);
   const [tauriVersions] = getVersions(connectionStore.client.tauri);
-  const [tauriConfigStore] = createResource(
-    /** The base configuration and the active tauri version have to be loaded for proper parsing */
-    () =>
-      tauriConfig() && tauriVersions()
-        ? [tauriConfig(), tauriVersions()]
-        : undefined,
-    ([tauriConfig, tauriVersions]) => {
-      return loadConfigurations(tauriConfig, tauriVersions);
-    },
-  );
-
-  createEffect(() => {
-    setMonitorData("tauriConfig", tauriConfig());
+  const tauriConfigStore = createMemo(async () => {
+    const [config, versions] = await Promise.all([
+      tauriConfig(),
+      tauriVersions(),
+    ]);
+    return config && versions ? loadConfigurations(config, versions) : undefined;
   });
 
-  createEffect(() => {
-    const versions = tauriVersions();
+  createEffect(() => tauriConfig(), (config) => {
+    setMonitorData((draft) => {
+      draft.tauriConfig = config;
+    });
+  });
+
+  createEffect(() => tauriVersions(), (versions) => {
     if (versions) {
       const schema = jsonSchemaForVersion(versions.tauri);
-      setMonitorData("schema", schema);
+      setMonitorData((draft) => {
+        draft.schema = schema;
+      });
     }
-    setMonitorData("tauriVersions", versions);
+    setMonitorData((draft) => {
+      draft.tauriVersions = versions;
+    });
   });
 
-  createEffect(() => {
-    const configs = tauriConfigStore();
-    setMonitorData("tauriConfigStore", { configs });
+  createEffect(() => tauriConfigStore(), (configs) => {
+    setMonitorData((draft) => {
+      draft.tauriConfigStore = { configs };
+    });
   });
 
-  createEffect(() => {
-    setMonitorData("appMetadata", appMetadata());
+  createEffect(() => appMetadata(), (metadata) => {
+    setMonitorData((draft) => {
+      draft.appMetadata = metadata;
+    });
   });
 
-  createEffect(() => {
-    const metrics = tauriMetrics();
+  createEffect(() => tauriMetrics(), (metrics) => {
     if (metrics) {
-      setMonitorData("perf", metrics);
+      setMonitorData((draft) => {
+        draft.perf = metrics;
+      });
     }
   });
 
@@ -91,18 +97,20 @@ export function MonitorProvider(props: ProviderProps) {
   );
 
   const resetCalls = () => {
-    setMonitorData("durations", initialDurations());
+    setMonitorData((draft) => {
+      draft.durations = initialDurations();
+    });
 
     monitorData.spans.clear();
   };
 
   return (
     <Show when={tauriMetrics()}>
-      <MonitorContext.Provider
+      <MonitorContext
         value={{ monitorData, setMonitorData, resetCalls }}
       >
         {props.children}
-      </MonitorContext.Provider>
+      </MonitorContext>
     </Show>
   );
 }

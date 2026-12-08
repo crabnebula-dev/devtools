@@ -1,7 +1,7 @@
 import type { ProcessedLogEvent } from "~/lib/console/process-log-event-for-view";
 import { Show, createMemo } from "solid-js";
 import { shortenFilePath } from "~/lib/formatters";
-import { Tooltip } from "@kobalte/core";
+import { Tooltip } from "@kobalte/core/tooltip";
 import { getFileLineFromLocation } from "~/lib/console/get-file-line-from-location";
 import { MaybeLinkedSource } from "./maybe-linked-source";
 import { useMonitor } from "~/context/monitor-provider";
@@ -54,7 +54,7 @@ export function Source(props: { processedEvent: ProcessedLogEvent }) {
             when={maybeRelativePath()}
             fallback={<span>{shortenFilePath(line())}</span>}
           >
-            <Tooltip.Root>
+            <Tooltip>
               <Tooltip.Trigger>
                 <span class="flex justify-items-center">
                   <span class="bg-gray-950/75 p-1 -mt-1 -mb-1 opacity-45 group-hover:opacity-100">
@@ -74,7 +74,7 @@ export function Source(props: { processedEvent: ProcessedLogEvent }) {
                   </div>
                 </Tooltip.Content>
               </Tooltip.Portal>
-            </Tooltip.Root>
+            </Tooltip>
           </Show>
         )}
       </Show>
