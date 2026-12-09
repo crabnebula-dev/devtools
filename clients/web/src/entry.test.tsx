@@ -1,16 +1,20 @@
 import { render, screen } from "@solidjs/testing-library";
-import { createMemo } from "solid-js";
+import { createMemo, createSignal } from "solid-js";
 import { vi } from "vitest";
 import Entry from "./entry";
 
 const { captureException, routeLoading } = vi.hoisted(() => ({
   captureException: vi.fn(),
-  routeLoading: { promise: undefined as Promise<string> | undefined },
+  routeLoading: {
+    promise: undefined as Promise<string> | undefined,
+    pending: (): boolean => false,
+    fail: true,
+  },
 }));
 
 vi.mock("@solidjs/router", () => ({
   createRouter:
-    () => (props: { children: (route: { children: never }) => unknown }) => {
+    () => (props: { children: (route: { children: string }) => unknown }) => {
       const promise = routeLoading.promise;
       const content = createMemo(() => promise);
       return (
@@ -19,8 +23,9 @@ vi.mock("@solidjs/router", () => ({
             <div>{content()}</div>
           ) : (
             props.children({
-              get children(): never {
-                throw new Error("route failed");
+              get children(): string {
+                if (routeLoading.fail) throw new Error("route failed");
+                return "Route content";
               },
             })
           )}
@@ -28,6 +33,7 @@ vi.mock("@solidjs/router", () => ({
       );
     },
   useNavigate: vi.fn(),
+  useIsRouting: () => routeLoading.pending,
 }));
 vi.mock("@sentry/browser", () => ({ captureException }));
 vi.mock("@crabnebula/file-icons", () => ({ setCDN: vi.fn() }));
@@ -50,6 +56,30 @@ it("reports and displays the actual error from the boundary", async () => {
     );
   } finally {
     view.unmount();
+  }
+});
+
+it("shows navigation progress without hiding the current route", async () => {
+  const [pending, setPending] = createSignal(false);
+  routeLoading.pending = pending;
+  routeLoading.fail = false;
+  const view = render(() => <Entry />);
+  try {
+    await vi.waitFor(() =>
+      expect(screen.getByText("Route content")).toBeTruthy(),
+    );
+    expect(screen.queryByRole("status")).toBeNull();
+    setPending(true);
+    await vi.waitFor(() =>
+      expect(screen.getByRole("status").textContent).toBe("Loading..."),
+    );
+    expect(screen.getByText("Route content")).toBeTruthy();
+    setPending(false);
+    await vi.waitFor(() => expect(screen.queryByRole("status")).toBeNull());
+  } finally {
+    view.unmount();
+    routeLoading.pending = () => false;
+    routeLoading.fail = true;
   }
 });
 

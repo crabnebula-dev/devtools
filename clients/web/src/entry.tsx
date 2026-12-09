@@ -2,9 +2,17 @@ import {
   createRouter,
   type RouteDefinition,
   type RouteSectionProps,
+  useIsRouting,
   useNavigate,
 } from "@solidjs/router";
-import { lazy, Errored, Loading, onSettled } from "solid-js";
+import {
+  lazy,
+  Errored,
+  Loading,
+  Show,
+  onSettled,
+  type Element,
+} from "solid-js";
 import { setCDN } from "@crabnebula/file-icons";
 import { ErrorRoot } from "./components/errors/error-root.tsx";
 import { Loader } from "./components/loader.tsx";
@@ -56,22 +64,38 @@ const ROUTES = [
 
 const Router = createRouter({ routes: ROUTES });
 
+function RouterRoot(props: { children: Element }) {
+  const isRouting = useIsRouting();
+
+  return (
+    <>
+      <Show when={isRouting()}>
+        <div
+          role="status"
+          class="fixed top-4 right-4 z-50 rounded bg-navy-800 px-4 py-2"
+        >
+          Loading...
+        </div>
+      </Show>
+      <Errored
+        fallback={(error) => {
+          Sentry.captureException(error());
+          return <ErrorRoot error={error()} />;
+        }}
+      >
+        {props.children}
+      </Errored>
+    </>
+  );
+}
+
 export default function Entry() {
   setCDN("/icons");
 
   return (
     <Loading fallback={<Loader />}>
       <Router>
-        {(routerProps) => (
-          <Errored
-            fallback={(error) => {
-              Sentry.captureException(error());
-              return <ErrorRoot error={error()} />;
-            }}
-          >
-            {routerProps.children}
-          </Errored>
-        )}
+        {(routerProps) => <RouterRoot>{routerProps.children}</RouterRoot>}
       </Router>
     </Loading>
   );
