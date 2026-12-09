@@ -1,4 +1,6 @@
-import { useParams } from "@solidjs/router";
+import { useLocation, useParams } from "@solidjs/router";
+import { Loading } from "solid-js";
+import { Loader } from "~/components/loader";
 import { Navigation } from "~/components/navigation";
 import { HealthStatus } from "~/components/health-status.tsx";
 import { Logo } from "~/components/crabnebula-logo";
@@ -17,6 +19,7 @@ type Props = {
 
 export default function Layout(props: Props) {
   const params = useParams<RouteParams>();
+  const location = useLocation();
 
   return (
     <ConnectionProvider host={params.host} port={params.port}>
@@ -24,7 +27,11 @@ export default function Layout(props: Props) {
         <header class="grid">
           <Navigation />
         </header>
-        <main class="max-h-full overflow-auto">{props.children}</main>
+        <main class="max-h-full overflow-auto">
+          <Loading on={location.pathname} fallback={<Loader />}>
+            {props.children}
+          </Loading>
+        </main>
         <footer class="flex justify-between border-t border-gray-800 bg-gray-950">
           <div class="flex border-r border-gray-900">
             <div
