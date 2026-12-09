@@ -1,6 +1,6 @@
 import { Tooltip } from "@kobalte/core/tooltip";
 import { useConfiguration } from "~/components/tauri/configuration-context";
-import SolidMarkdown from "solid-markdown";
+import { micromark } from "micromark";
 import { Show, For, Switch, Match } from "solid-js";
 import { getDescriptionByKey } from "~/lib/tauri/tauri-conf-lib";
 
@@ -108,12 +108,14 @@ function ToolTipValue(props: ToolTipValueProps) {
 }
 
 function StringValue(props: { value: string }) {
+  /* eslint-disable solid/no-innerhtml -- micromark escapes raw HTML and blocks dangerous URLs by default. */
   return (
-    <SolidMarkdown
+    <div
       class="inline-block prose lg:prose-xl"
-      children={props.value}
+      innerHTML={micromark(props.value)}
     />
   );
+  /* eslint-enable solid/no-innerhtml */
 }
 
 function ArrayValue(props: { value: [] }) {

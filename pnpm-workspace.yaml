@@ -5,6 +5,3 @@ packages:
 allowBuilds:
   '@sentry/cli': true
   esbuild: true
-
-patchedDependencies:
-  solid-markdown@1.2.2: patches/solid-markdown@1.2.2.patch

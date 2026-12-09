@@ -65,9 +65,9 @@
     "clsx": "^2.1.1",
     "csp_evaluator": "^1.1.5",
     "json-schema-library": "^9.3.5",
+    "micromark": "^4.0.3",
     "shiki": "^1.29.2",
     "solid-js": "^2.0.5",
-    "solid-markdown": "^1.2.2",
     "split.js": "^1.6.5",
     "tailwind-scrollbar": "^3.1.0",
     "zod": "^4.6.7"
