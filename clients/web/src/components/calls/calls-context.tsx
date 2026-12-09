@@ -5,11 +5,7 @@ const CallsContext = createContext<CallsContextType>();
 
 export function CallsContextProvider(props: { children: Element }) {
   const callsContext = makeCallsContext();
-  return (
-    <CallsContext value={callsContext}>
-      {props.children}
-    </CallsContext>
-  );
+  return <CallsContext value={callsContext}>{props.children}</CallsContext>;
 }
 
 function makeCallsContext() {

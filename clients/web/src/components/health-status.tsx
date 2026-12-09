@@ -1,10 +1,7 @@
 import { HealthCheckResponse_ServingStatus } from "~/lib/proto/health";
 import { Show, createEffect, createSignal, onSettled } from "solid-js";
 import { ErrorDialog } from "./dialogs/error-dialog";
-import {
-  connect,
-  checkConnection,
-} from "~/lib/connection/transport";
+import { connect, checkConnection } from "~/lib/connection/transport";
 import { useConnection } from "~/context/connection-provider";
 import { useMonitor } from "~/context/monitor-provider";
 import { ReconnectDisplay } from "./reconnect-display";
@@ -142,7 +139,7 @@ export function HealthStatus() {
     () => [monitorData.health, isConnectionDead()] as const,
     ([health, connectionDead]) => {
       if (health === 1 && connectionDead) {
-      setConnectionDead(false);
+        setConnectionDead(false);
       }
     },
   );

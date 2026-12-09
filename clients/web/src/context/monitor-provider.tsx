@@ -55,43 +55,58 @@ export function MonitorProvider(props: ProviderProps) {
       : undefined;
   });
 
-  createEffect(() => tauriConfig(), (config) => {
-    setMonitorData((draft) => {
-      draft.tauriConfig = config;
-    });
-  });
-
-  createEffect(() => tauriVersions(), (versions) => {
-    if (versions) {
-      const schema = jsonSchemaForVersion(versions.tauri);
+  createEffect(
+    () => tauriConfig(),
+    (config) => {
       setMonitorData((draft) => {
-        draft.schema = schema;
+        draft.tauriConfig = config;
       });
-    }
-    setMonitorData((draft) => {
-      draft.tauriVersions = versions;
-    });
-  });
+    },
+  );
 
-  createEffect(() => tauriConfigStore(), (configs) => {
-    setMonitorData((draft) => {
-      draft.tauriConfigStore = { configs };
-    });
-  });
-
-  createEffect(() => appMetadata(), (metadata) => {
-    setMonitorData((draft) => {
-      draft.appMetadata = metadata;
-    });
-  });
-
-  createEffect(() => tauriMetrics(), (metrics) => {
-    if (metrics) {
+  createEffect(
+    () => tauriVersions(),
+    (versions) => {
+      if (versions) {
+        const schema = jsonSchemaForVersion(versions.tauri);
+        setMonitorData((draft) => {
+          draft.schema = schema;
+        });
+      }
       setMonitorData((draft) => {
-        draft.perf = metrics;
+        draft.tauriVersions = versions;
       });
-    }
-  });
+    },
+  );
+
+  createEffect(
+    () => tauriConfigStore(),
+    (configs) => {
+      setMonitorData((draft) => {
+        draft.tauriConfigStore = { configs };
+      });
+    },
+  );
+
+  createEffect(
+    () => appMetadata(),
+    (metadata) => {
+      setMonitorData((draft) => {
+        draft.appMetadata = metadata;
+      });
+    },
+  );
+
+  createEffect(
+    () => tauriMetrics(),
+    (metrics) => {
+      if (metrics) {
+        setMonitorData((draft) => {
+          draft.perf = metrics;
+        });
+      }
+    },
+  );
 
   createEffect(
     () => connectionStore.stream.updates,
@@ -108,9 +123,7 @@ export function MonitorProvider(props: ProviderProps) {
 
   return (
     <Show when={tauriMetrics()}>
-      <MonitorContext
-        value={{ monitorData, setMonitorData, resetCalls }}
-      >
+      <MonitorContext value={{ monitorData, setMonitorData, resetCalls }}>
         {props.children}
       </MonitorContext>
     </Show>

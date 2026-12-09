@@ -14,7 +14,9 @@ export function Flags(props: { key: string; value: boolean | string }) {
   return (
     <span class="flex size-4">
       <Switch>
-        <Match when={isDefaultValue(localSchema(), props.value) && isInConfig()}>
+        <Match
+          when={isDefaultValue(localSchema(), props.value) && isInConfig()}
+        >
           {null}
         </Match>
 

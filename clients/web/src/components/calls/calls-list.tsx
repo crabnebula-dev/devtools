@@ -34,12 +34,12 @@ export function CallsList(props: { calls: Span[] }) {
     () => anyOpenSpans(),
     (hasOpenSpans) => {
       if (hasOpenSpans && !sortInterval) {
-      sortInterval = setInterval(() => {
-        setSortSwitch((prev) => !prev);
-      }, 400);
+        sortInterval = setInterval(() => {
+          setSortSwitch((prev) => !prev);
+        }, 400);
       } else if (!hasOpenSpans && sortInterval) {
-      clearInterval(sortInterval);
-      sortInterval = undefined;
+        clearInterval(sortInterval);
+        sortInterval = undefined;
       }
     },
   );

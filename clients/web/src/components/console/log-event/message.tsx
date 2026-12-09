@@ -1,11 +1,5 @@
 import type { ProcessedLogEvent } from "~/lib/console/process-log-event-for-view";
-import {
-  createMemo,
-  createSignal,
-  onSettled,
-  Show,
-  untrack,
-} from "solid-js";
+import { createMemo, createSignal, onSettled, Show, untrack } from "solid-js";
 import { Tooltip } from "@kobalte/core/tooltip";
 import MigrateAlt from "~/components/icons/migrate--alt";
 import { useConnection } from "~/context/connection-provider";

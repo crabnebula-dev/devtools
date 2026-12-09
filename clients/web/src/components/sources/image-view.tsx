@@ -5,11 +5,7 @@ import { getEntryBytes } from "~/lib/sources/file-entries.ts";
 export function ImageView(props: { path: string; size: number; type: string }) {
   const { connectionStore } = useConnection();
   const bytes = createMemo(() =>
-    getEntryBytes(
-      connectionStore.client.sources,
-      props.path,
-      props.size,
-    ),
+    getEntryBytes(connectionStore.client.sources, props.path, props.size),
   );
 
   const url = createMemo(() => {

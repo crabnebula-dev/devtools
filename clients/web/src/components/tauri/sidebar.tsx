@@ -66,12 +66,12 @@ function Config(props: { config: ConfigurationObject }) {
                       : "filter saturate-[0.1] opacity-70"
                   }
                 >
-                <li class={styles.hierarchyItem}>
-                  <div class={styles.hierarchyIcon}>
-                    <FileIcon path=".json" />
-                  </div>
-                  {name}
-                </li>
+                  <li class={styles.hierarchyItem}>
+                    <div class={styles.hierarchyIcon}>
+                      <FileIcon path=".json" />
+                    </div>
+                    {name}
+                  </li>
                 </a>
               );
             }}

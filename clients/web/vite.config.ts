@@ -44,19 +44,28 @@ export default defineConfig({
         },
         {
           src: normalizePath(
-            path.resolve(import.meta.dirname, "node_modules/shiki/dist/onig.wasm"),
+            path.resolve(
+              import.meta.dirname,
+              "node_modules/shiki/dist/onig.wasm",
+            ),
           ),
           dest: "./shiki/",
         },
         {
           src: normalizePath(
-            path.resolve(import.meta.dirname, "node_modules/shiki/dist/langs/") + "/*",
+            path.resolve(
+              import.meta.dirname,
+              "node_modules/shiki/dist/langs/",
+            ) + "/*",
           ),
           dest: "./shiki/languages/",
         },
         {
           src: normalizePath(
-            path.resolve(import.meta.dirname, "node_modules/shiki/dist/themes/") + "/*",
+            path.resolve(
+              import.meta.dirname,
+              "node_modules/shiki/dist/themes/",
+            ) + "/*",
           ),
           dest: "./shiki/themes/",
         },

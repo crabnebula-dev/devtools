@@ -1,9 +1,4 @@
-import {
-  type Element,
-  Loading,
-  createEffect,
-  createMemo,
-} from "solid-js";
+import { type Element, Loading, createEffect, createMemo } from "solid-js";
 import { Loader } from "~/components/loader";
 import { useConnection } from "~/context/connection-provider";
 import { SupportedLanguages, getText } from "~/lib/code-highlight";
@@ -19,13 +14,8 @@ type CodeViewProps = {
 export default function CodeView(props: CodeViewProps) {
   const { connectionStore } = useConnection();
 
-  const text = createMemo(
-    () =>
-      getText(
-        connectionStore.client.sources,
-        props.path,
-        props.size,
-      ),
+  const text = createMemo(() =>
+    getText(connectionStore.client.sources, props.path, props.size),
   );
 
   return (
@@ -48,13 +38,13 @@ function ScrollToLine(props: { children: Element; line?: number }) {
     () => props.line,
     (line) => {
       if (line) {
-      const elements = document.getElementsByClassName(`line`);
+        const elements = document.getElementsByClassName(`line`);
 
-      if (elements.length < line) return;
-      const element = elements[line - 1];
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
+        if (elements.length < line) return;
+        const element = elements[line - 1];
+        if (element) {
+          element.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
       }
     },
   );

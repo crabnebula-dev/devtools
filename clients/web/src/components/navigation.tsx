@@ -71,7 +71,9 @@ export function Navigation() {
                     styles.genericActive +
                     styles.genericTrans +
                     (location.pathname === tab.url(params.host, params.port) ||
-                    location.pathname.startsWith(`${tab.url(params.host, params.port)}/`)
+                    location.pathname.startsWith(
+                      `${tab.url(params.host, params.port)}/`,
+                    )
                       ? styles.tabActive
                       : styles.tabInactive)
                   }

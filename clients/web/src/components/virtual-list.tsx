@@ -102,15 +102,9 @@ export function VirtualList<VirtualItem>(props: {
             {(item, index) => {
               const itemIndex = () => virtual().firstIndex + index;
               return (
-                <li
-                  data-index={itemIndex()}
-                  ref={measureElement}
-                >
+                <li data-index={itemIndex()} ref={measureElement}>
                   <Show when={item()}>
-                    {props.children(
-                      item(),
-                      itemIndex(),
-                    )}
+                    {props.children(item(), itemIndex())}
                   </Show>
                 </li>
               );
