@@ -4,7 +4,7 @@ import { InstrumentClient } from "~/lib/proto/instrument.client";
 import { TauriClient } from "~/lib/proto/tauri.client";
 import { SourcesClient } from "~/lib/proto/sources.client.ts";
 import { MetadataClient } from "../proto/meta.client";
-import { StoreSetter, createStore, markRaw } from "solid-js";
+import { StoreSetter, createStore, markRaw, untrack } from "solid-js";
 import {
   HealthCheckRequest,
   HealthCheckResponse_ServingStatus,
@@ -115,7 +115,7 @@ export function bufferUpdates(stream: UpdateStream, signal: AbortSignal) {
     const buffered = pending;
     pending = [];
     try {
-      for (const update of buffered) listener(update);
+      for (const update of buffered) untrack(() => listener(update));
     } catch (error) {
       unsubscribe();
       throw error;

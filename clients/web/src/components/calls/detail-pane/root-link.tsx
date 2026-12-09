@@ -7,7 +7,7 @@ export function RootLink(props: { rootSpan?: Span }) {
   return (
     <Show when={props.rootSpan}>
       {(rootSpan) => (
-        <a href={`${basePath}?span=${rootSpan().id}`}>
+        <a href={`${basePath()}?span=${rootSpan().id}`}>
           ↑ parent: {rootSpan().displayName ?? rootSpan().name}
         </a>
       )}

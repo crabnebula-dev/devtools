@@ -74,6 +74,71 @@ it("retains updates received before subscription and uses their metadata", async
   }
 });
 
+it("replays buffered span updates from an effect without untracked-read warnings", async () => {
+  const stream = new InstrumentClient(
+    new TestTransport({
+      response: Update.create({
+        newMetadata: [
+          NewMetadata.create({
+            id: 7n,
+            metadata: Metadata.create({ name: "request" }),
+          }),
+        ],
+        spansUpdate: {
+          spanEvents: [1n, 2n].map((id) => ({
+            event: {
+              oneofKind: "newSpan" as const,
+              newSpan: {
+                id,
+                metadataId: 7n,
+                fields: [],
+                parent: id === 2n ? 1n : undefined,
+              },
+            },
+          })),
+        },
+      }),
+    }),
+  ).watchUpdates(InstrumentRequest.create());
+  const subscribe = bufferUpdates(stream, new AbortController().signal);
+  const complete = new Promise<void>((resolve) => {
+    stream.responses.onComplete(resolve);
+  });
+  const [monitorData, setMonitorData] = createStore<MonitorData>({
+    ...initialMonitorData,
+    metadata: new Map(),
+    spans: new ReactiveMap<bigint, Span>(),
+    durations: initialDurations(),
+  });
+
+  await complete;
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const dispose = createRoot((dispose) => {
+    createEffect(
+      () => subscribe,
+      (listen) => addStreamListeners(listen, setMonitorData, monitorData),
+    );
+    return dispose;
+  });
+  try {
+    await vi.waitFor(() =>
+      untrack(() => expect(monitorData.spans.size).toBe(2)),
+    );
+    untrack(() => {
+      expect(monitorData.spans.get(1n)?.name).toBe("request");
+      expect(monitorData.spans.get(1n)?.children[0]?.id).toBe(2n);
+    });
+    expect(
+      warn.mock.calls.some((args) =>
+        String(args[0]).includes("STRICT_READ_UNTRACKED"),
+      ),
+    ).toBe(false);
+  } finally {
+    dispose();
+    warn.mockRestore();
+  }
+});
+
 it("replays multiple buffered span updates in order", async () => {
   const stream = new InstrumentClient(
     new TestTransport({
