@@ -4,9 +4,10 @@ import {
   type RouteSectionProps,
   useNavigate,
 } from "@solidjs/router";
-import { lazy, Errored, onSettled } from "solid-js";
+import { lazy, Errored, Loading, onSettled } from "solid-js";
 import { setCDN } from "@crabnebula/file-icons";
 import { ErrorRoot } from "./components/errors/error-root.tsx";
+import { Loader } from "./components/loader.tsx";
 import * as Sentry from "@sentry/browser";
 import Layout from "./views/dashboard/layout.tsx";
 
@@ -17,9 +18,7 @@ const ROUTES = [
   },
   {
     path: "/dash/:host/:port",
-    component: (props: RouteSectionProps) => (
-      <Layout>{props.children}</Layout>
-    ),
+    component: (props: RouteSectionProps) => <Layout>{props.children}</Layout>,
     children: [
       {
         path: "/",
@@ -61,17 +60,19 @@ export default function Entry() {
   setCDN("/icons");
 
   return (
-    <Router>
-      {(routerProps) => (
-        <Errored
-          fallback={(error) => {
-            Sentry.captureException(error());
-            return <ErrorRoot error={error()} />;
-          }}
-        >
-          {routerProps.children}
-        </Errored>
-      )}
-    </Router>
+    <Loading fallback={<Loader />}>
+      <Router>
+        {(routerProps) => (
+          <Errored
+            fallback={(error) => {
+              Sentry.captureException(error());
+              return <ErrorRoot error={error()} />;
+            }}
+          >
+            {routerProps.children}
+          </Errored>
+        )}
+      </Router>
+    </Loading>
   );
 }
