@@ -27,9 +27,11 @@ describe("MonitorProvider", () => {
   it("subscribes to each stream and removes the previous listener", async () => {
     const first = markRaw({ then: vi.fn() });
     const second = markRaw({ then: vi.fn() });
+    const firstUpdates = vi.fn();
+    const secondUpdates = vi.fn();
     const [connectionStore, setConnection] = createStore({
       client: { tauri: {}, meta: {}, sources: {} },
-      stream: { update: first },
+      stream: { update: first, updates: firstUpdates },
     });
     useConnectionMock.mockReturnValue({ connectionStore });
     const listeners = vi.mocked(addStreamListeners);
@@ -38,15 +40,16 @@ describe("MonitorProvider", () => {
     const view = render(() => <MonitorProvider>content</MonitorProvider>);
     try {
       await vi.waitFor(() => expect(listeners).toHaveBeenCalledTimes(1));
-      expect(listeners.mock.calls[0][0]).toBe(first);
+      expect(listeners.mock.calls[0][0]).toBe(firstUpdates);
       const unsubscribe = listeners.mock.results[0].value;
 
       setConnection((draft) => {
         draft.stream.update = second;
+        draft.stream.updates = secondUpdates;
       });
       await vi.waitFor(() => expect(listeners).toHaveBeenCalledTimes(2));
       expect(unsubscribe).toHaveBeenCalledOnce();
-      expect(listeners.mock.calls[1][0]).toBe(second);
+      expect(listeners.mock.calls[1][0]).toBe(secondUpdates);
       expect(first.then).not.toHaveBeenCalled();
       expect(second.then).not.toHaveBeenCalled();
     } finally {

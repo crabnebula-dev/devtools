@@ -55,7 +55,11 @@ it("displays incoming logs that match an active filter", async () => {
       }),
     }),
   ).watchUpdates(InstrumentRequest.create());
-  const unsubscribe = addStreamListeners(stream, setMonitorData, monitorData);
+  const unsubscribe = addStreamListeners(
+    (listener) => stream.responses.onMessage(listener),
+    setMonitorData,
+    monitorData,
+  );
 
   try {
     await vi.waitFor(() => expect(screen.getByText("first")).toBeTruthy());

@@ -9,7 +9,7 @@ import {
   HealthCheckRequest,
   HealthCheckResponse_ServingStatus,
 } from "../proto/health";
-import { InstrumentRequest } from "../proto/instrument";
+import { InstrumentRequest, type Update } from "../proto/instrument";
 import { updateSpanMetadata } from "../span/update/update-span-metadata";
 import { updatedSpans } from "../span/update/update-spans";
 import { MonitorData } from "./monitor";
@@ -67,6 +67,7 @@ export function connect(url: string) {
   const updateStream = instrumentClient.watchUpdates(
     InstrumentRequest.create({}),
   );
+  const updates = bufferUpdates(updateStream, abortController.signal);
 
   const connectionStore = {
     serviceUrl: url,
@@ -80,6 +81,7 @@ export function connect(url: string) {
     }),
     stream: markRaw({
       update: updateStream,
+      updates,
     }),
   };
 
@@ -95,20 +97,48 @@ export function setup(url: string, host: string, port: string) {
 
 type UpdateStream = ReturnType<typeof connect>["stream"]["update"];
 
+export function bufferUpdates(stream: UpdateStream, signal: AbortSignal) {
+  let pending: Update[] = [];
+  const stopBuffering = stream.responses.onMessage((update) => {
+    pending.push(update);
+  });
+  const stop = () => {
+    stopBuffering();
+    pending = [];
+  };
+  signal.addEventListener("abort", stop, { once: true });
+
+  return (listener: (update: Update) => void) => {
+    const unsubscribe = stream.responses.onMessage(listener);
+    stopBuffering();
+    signal.removeEventListener("abort", stop);
+    const buffered = pending;
+    pending = [];
+    try {
+      for (const update of buffered) listener(update);
+    } catch (error) {
+      unsubscribe();
+      throw error;
+    }
+    return unsubscribe;
+  };
+}
+
 export function addStreamListeners(
-  stream: UpdateStream,
+  subscribe: (listener: (update: Update) => void) => () => void,
   setMonitorData: StoreSetter<MonitorData>,
   monitorData: MonitorData,
 ) {
-  return stream.responses.onMessage((update) => {
+  return subscribe((update) => {
+    let metadata = monitorData.metadata;
     setMonitorData((draft) => {
       draft.health = 1;
+      metadata = draft.metadata;
+      if (update.newMetadata.length > 0) {
+        metadata = updateSpanMetadata(draft.metadata, update);
+        draft.metadata = metadata;
+      }
     });
-    if (update.newMetadata.length > 0) {
-      setMonitorData((draft) => {
-        draft.metadata = updateSpanMetadata(draft.metadata, update);
-      });
-    }
 
     const errorMetadata = new Set(
       update.newMetadata
@@ -140,15 +170,15 @@ export function addStreamListeners(
     const spansUpdate = update.spansUpdate;
 
     if (spansUpdate && spansUpdate.spanEvents.length > 0) {
-      const durations = updatedSpans(
-        errorMetadata,
-        errorEventParents,
-        monitorData.spans,
-        spansUpdate.spanEvents,
-        monitorData.metadata,
-        monitorData.durations,
-      );
       setMonitorData((draft) => {
+        const durations = updatedSpans(
+          errorMetadata,
+          errorEventParents,
+          monitorData.spans,
+          spansUpdate.spanEvents,
+          metadata,
+          draft.durations,
+        );
         Object.assign(draft.durations, durations);
       });
       Sentry.setMeasurement(

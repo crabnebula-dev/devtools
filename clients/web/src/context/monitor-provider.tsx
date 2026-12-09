@@ -94,8 +94,8 @@ export function MonitorProvider(props: ProviderProps) {
   });
 
   createEffect(
-    () => ({ stream: connectionStore.stream.update }),
-    ({ stream }) => addStreamListeners(stream, setMonitorData, monitorData),
+    () => connectionStore.stream.updates,
+    (subscribe) => addStreamListeners(subscribe, setMonitorData, monitorData),
   );
 
   const resetCalls = () => {
