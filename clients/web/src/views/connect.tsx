@@ -1,4 +1,4 @@
-import { Button } from "@kobalte/core";
+import { Button } from "@kobalte/core/button";
 import { useNavigate } from "@solidjs/router";
 import { Logo } from "~/components/logo";
 import { Logo as CrabNebula } from "~/components/crabnebula-logo";
@@ -6,7 +6,7 @@ import { FormField } from "~/components/form-field";
 import { checkConnection } from "~/lib/connection/transport";
 import { GithubIcon } from "~/components/icons/github";
 import { ConnectionFailedDialog } from "~/components/dialogs/connection-failed-dialog";
-import { createStore } from "solid-js/store";
+import { createStore } from "solid-js";
 import { createSignal, DEV, Show } from "solid-js";
 import { SafariNotSupportedDialog } from "~/components/dialogs/safari-not-supported-dialog";
 import { TosTimestamp } from "~/components/tos-timestamp";
@@ -111,12 +111,12 @@ export default function Connect() {
           label="Port"
           required
         />
-        <Button.Root
+        <Button
           type="submit"
           class="bg-white border-white text-gray-950 flex items-center gap-2 text-2xl border-2 rounded-md py-2 px-4 col-span-2 focus:outline-dashed focus:outline-white focus:outline-offset-2 hover:scale-110 transition-transform ease-in-out"
         >
           <span>Inspect</span>
-        </Button.Root>
+        </Button>
       </form>
 
       <footer class="pb-24 text-sm text-neutral-400 text-center">

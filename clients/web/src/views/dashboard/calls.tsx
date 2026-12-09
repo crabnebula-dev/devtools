@@ -5,7 +5,6 @@ import { CallsScaleSlider } from "~/components/calls/tool-bar/calls-scale-slider
 import { CallsContextProvider } from "~/components/calls/calls-context";
 import { useMonitor } from "~/context/monitor-provider";
 import { CallsClearButton } from "~/components/calls/tool-bar/calls-clear-button";
-import { filterSpans } from "~/lib/span/filter-spans";
 import { Span } from "~/lib/connection/monitor";
 import { createMemo, createSignal } from "solid-js";
 import { FilterToggle } from "~/components/filter-toggle";
@@ -17,17 +16,11 @@ function Calls() {
   const [textFilter, setTextFilter] = createSignal<string>("");
   const [showErrors, toggleErrorFilter] = createSignal(false);
 
-  let spanProcessingPointer = 0;
-
-  const selectedCalls = createMemo<Span[]>((alreadyFiltered) => {
-    const [selectedCalls, newPointer] = filterSpans(
-      alreadyFiltered,
-      spanProcessingPointer,
-      monitorData.spans,
-    );
-    spanProcessingPointer = newPointer;
-    return selectedCalls;
-  }, []);
+  const selectedCalls = createMemo(() =>
+    Array.from(monitorData.spans.values()).filter(
+      (span) => span.kind || !span.parent,
+    ),
+  );
 
   const filteredCalls = createMemo<Span[]>(() => {
     const onlyErrors = showErrors();

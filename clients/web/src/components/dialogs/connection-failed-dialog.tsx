@@ -1,5 +1,5 @@
 import { Dialog } from "~/base-components/dialog";
-import { AlertDialog } from "@kobalte/core";
+import { AlertDialog } from "@kobalte/core/alert-dialog";
 import { Signal } from "solid-js";
 import { BraveWarning } from "../warnings/brave-warning";
 import { Troubleshooting } from "../warnings/troubleshooting";

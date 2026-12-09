@@ -1,29 +1,28 @@
-import { DropdownMenu } from "@kobalte/core";
+import { DropdownMenu } from "@kobalte/core/dropdown-menu";
 import clsx from "clsx";
-import { SetStoreFunction } from "solid-js/store";
+import { StoreSetter } from "solid-js";
 import { LogFilterObject } from "~/lib/console/filter-logs";
 import { getLevelClasses } from "~/lib/console/get-level-classes";
 import { Metadata_Level } from "~/lib/proto/common";
 
 type Props = {
   filter: LogFilterObject;
-  setFilter: SetStoreFunction<LogFilterObject>;
+  setFilter: StoreSetter<LogFilterObject>;
 };
 
 export function LogLevelFilter(props: Props) {
   const toggleLogLevel = (level: Metadata_Level) => {
-    if (props.filter.levels.includes(level)) {
-      props.setFilter(
-        "levels",
-        props.filter.levels.filter((l) => l !== level),
-      );
-    } else {
-      props.setFilter("levels", (levels) => [...levels, level]);
-    }
+    props.setFilter((draft) => {
+      if (draft.levels.includes(level)) {
+        draft.levels = draft.levels.filter((current) => current !== level);
+      } else {
+        draft.levels.push(level);
+      }
+    });
   };
 
   return (
-    <DropdownMenu.Root>
+    <DropdownMenu>
       <DropdownMenu.Trigger class="flex items-center gap-1">
         {props.filter.levels.length === 5 ? "All" : "Custom"} Levels
         <DropdownMenu.Icon class="text-[8px]" />
@@ -33,7 +32,9 @@ export function LogLevelFilter(props: Props) {
           closeOnSelect
           checked={props.filter.levels.length === 5}
           onChange={() =>
-            props.setFilter({ ...props.filter, levels: [0, 1, 2, 3, 4] })
+            props.setFilter((draft) => {
+              draft.levels = [0, 1, 2, 3, 4];
+            })
           }
           class="p-1 cursor-pointer justify-between flex items-center gap-2 hover:bg-gray-900"
         >
@@ -92,6 +93,6 @@ export function LogLevelFilter(props: Props) {
           <DropdownMenu.ItemIndicator>✓</DropdownMenu.ItemIndicator>
         </DropdownMenu.CheckboxItem>
       </DropdownMenu.Content>
-    </DropdownMenu.Root>
+    </DropdownMenu>
   );
 }

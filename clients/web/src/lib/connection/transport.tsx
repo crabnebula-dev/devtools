@@ -4,13 +4,12 @@ import { InstrumentClient } from "~/lib/proto/instrument.client";
 import { TauriClient } from "~/lib/proto/tauri.client";
 import { SourcesClient } from "~/lib/proto/sources.client.ts";
 import { MetadataClient } from "../proto/meta.client";
-import { SetStoreFunction, createStore } from "solid-js/store";
-import { batch } from "solid-js";
+import { StoreSetter, createStore, markRaw, untrack } from "solid-js";
 import {
   HealthCheckRequest,
   HealthCheckResponse_ServingStatus,
 } from "../proto/health";
-import { InstrumentRequest } from "../proto/instrument";
+import { InstrumentRequest, type Update } from "../proto/instrument";
 import { updateSpanMetadata } from "../span/update/update-span-metadata";
 import { updatedSpans } from "../span/update/update-spans";
 import { MonitorData } from "./monitor";
@@ -68,20 +67,22 @@ export function connect(url: string) {
   const updateStream = instrumentClient.watchUpdates(
     InstrumentRequest.create({}),
   );
+  const updates = bufferUpdates(updateStream, abortController.signal);
 
   const connectionStore = {
     serviceUrl: url,
     abortController,
-    client: {
+    client: markRaw({
       tauri: tauriClient,
       health: healthClient,
       instrument: instrumentClient,
       sources: sourcesClient,
       meta: metaClient,
-    },
-    stream: {
+    }),
+    stream: markRaw({
       update: updateStream,
-    },
+      updates,
+    }),
   };
 
   return connectionStore;
@@ -96,16 +97,48 @@ export function setup(url: string, host: string, port: string) {
 
 type UpdateStream = ReturnType<typeof connect>["stream"]["update"];
 
+export function bufferUpdates(stream: UpdateStream, signal: AbortSignal) {
+  let pending: Update[] = [];
+  const stopBuffering = stream.responses.onMessage((update) => {
+    pending.push(update);
+  });
+  const stop = () => {
+    stopBuffering();
+    pending = [];
+  };
+  signal.addEventListener("abort", stop, { once: true });
+
+  return (listener: (update: Update) => void) => {
+    const unsubscribe = stream.responses.onMessage(listener);
+    stopBuffering();
+    signal.removeEventListener("abort", stop);
+    const buffered = pending;
+    pending = [];
+    try {
+      for (const update of buffered) untrack(() => listener(update));
+    } catch (error) {
+      unsubscribe();
+      throw error;
+    }
+    return unsubscribe;
+  };
+}
+
 export function addStreamListeners(
-  stream: UpdateStream,
-  setMonitorData: SetStoreFunction<MonitorData>,
+  subscribe: (listener: (update: Update) => void) => () => void,
+  setMonitorData: StoreSetter<MonitorData>,
   monitorData: MonitorData,
 ) {
-  stream.responses.onMessage((update) => {
-    setMonitorData("health", 1);
-    if (update.newMetadata.length > 0) {
-      setMonitorData("metadata", (prev) => updateSpanMetadata(prev, update));
-    }
+  return subscribe((update) => {
+    let metadata = monitorData.metadata;
+    setMonitorData((draft) => {
+      draft.health = 1;
+      metadata = draft.metadata;
+      if (update.newMetadata.length > 0) {
+        metadata = updateSpanMetadata(draft.metadata, update);
+        draft.metadata = metadata;
+      }
+    });
 
     const errorMetadata = new Set(
       update.newMetadata
@@ -124,7 +157,9 @@ export function addStreamListeners(
     );
 
     if (logsUpdate && logsUpdate.logEvents.length > 0) {
-      setMonitorData("logs", (prev) => updateLogs(prev, logsUpdate.logEvents));
+      setMonitorData((draft) => {
+        updateLogs(draft.logs, logsUpdate.logEvents);
+      });
       Sentry.setMeasurement(
         "droppedLogEvents",
         Number(logsUpdate.droppedEvents),
@@ -135,16 +170,16 @@ export function addStreamListeners(
     const spansUpdate = update.spansUpdate;
 
     if (spansUpdate && spansUpdate.spanEvents.length > 0) {
-      batch(() => {
+      setMonitorData((draft) => {
         const durations = updatedSpans(
           errorMetadata,
           errorEventParents,
           monitorData.spans,
           spansUpdate.spanEvents,
-          monitorData.metadata,
-          monitorData.durations,
+          metadata,
+          draft.durations,
         );
-        setMonitorData("durations", durations);
+        Object.assign(draft.durations, durations);
       });
       Sentry.setMeasurement(
         "droppedSpanEvents",

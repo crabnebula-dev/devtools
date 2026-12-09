@@ -1,14 +1,6 @@
 import type { ProcessedLogEvent } from "~/lib/console/process-log-event-for-view";
-import {
-  createMemo,
-  createSignal,
-  onCleanup,
-  onMount,
-  Show,
-  untrack,
-} from "solid-js";
-import { A } from "@solidjs/router";
-import { Tooltip } from "@kobalte/core";
+import { createMemo, createSignal, onSettled, Show, untrack } from "solid-js";
+import { Tooltip } from "@kobalte/core/tooltip";
 import MigrateAlt from "~/components/icons/migrate--alt";
 import { useConnection } from "~/context/connection-provider";
 import { makeBreakable } from "~/lib/formatters";
@@ -26,21 +18,19 @@ export function Message(props: {
     pre() ? "Hide indentation" : "Show indentation";
   const collapseLabel = () => (collapse() ? "Row expand" : "Row collapse");
 
-  onMount(() => {
+  onSettled(() => {
     const measure = () =>
       setOverflows(
         (ref()?.offsetHeight || 0) > (ref()?.parentElement?.offsetHeight || 0),
       );
     measure();
     window.addEventListener("resize", measure);
-    onCleanup(() => {
+    return () => {
       window.removeEventListener("resize", measure);
-    });
+    };
   });
 
-  const {
-    connectionStore: { host, port },
-  } = useConnection();
+  const { connectionStore } = useConnection();
 
   const message = createMemo(() => props.processedEvent.message);
 
@@ -48,23 +38,23 @@ export function Message(props: {
     <Show when={props.processedEvent.message.length}>
       <span class="group-hover:text-white text-slate-300 transition-colors relative">
         <Show when={props.showLinks && props.processedEvent.parent}>
-          <A
-            href={`/dash/${host}/${port}/calls?span=${props.processedEvent.parent}`}
+          <a
+            href={`/dash/${connectionStore.host}/${connectionStore.port}/calls?span=${props.processedEvent.parent}`}
             class="text-slate-400 group-hover:text-white absolute -left-6 top-1/2 -translate-y-1/2"
           >
             <span class="size-4 hover:scale-125 inline-block">
               <MigrateAlt />
             </span>
-          </A>
+          </a>
         </Show>
         <span
-          classList={{
+          class={{
             "group block max-h-[60px]": true,
             "overflow-hidden": collapse(),
           }}
         >
           <span
-            classList={{
+            class={{
               [`block relative z-50
                 before:shadow-[0_0_1rem_rgba(255,255,255,0.2)]
                 before:border-gray-800 before:border-2
@@ -78,7 +68,7 @@ export function Message(props: {
             ref={setRef}
           >
             <span
-              classList={{
+              class={{
                 "block max-h-[50vh] overflow-auto relative": !collapse(),
               }}
             >
@@ -88,7 +78,7 @@ export function Message(props: {
             </span>
 
             <span class="flex flex-row absolute bg-gray-950/75 border-box -right-3 -top-2 z-10 p-1 opacity-0 group-hover:opacity-100">
-              <Tooltip.Root>
+              <Tooltip>
                 <Tooltip.Trigger>
                   <button
                     onClick={() => navigator.clipboard.writeText(message())}
@@ -108,9 +98,9 @@ export function Message(props: {
                     </div>
                   </Tooltip.Content>
                 </Tooltip.Portal>
-              </Tooltip.Root>
+              </Tooltip>
               <Show when={untrack(() => /\r|\n|\t|\s\s+/.test(message()))}>
-                <Tooltip.Root>
+                <Tooltip>
                   <Tooltip.Trigger>
                     <button
                       class="mt-1"
@@ -135,10 +125,10 @@ export function Message(props: {
                       </div>
                     </Tooltip.Content>
                   </Tooltip.Portal>
-                </Tooltip.Root>
+                </Tooltip>
               </Show>
               <Show when={overflows()}>
-                <Tooltip.Root>
+                <Tooltip>
                   <Tooltip.Trigger>
                     <button
                       class="mt-1"
@@ -163,7 +153,7 @@ export function Message(props: {
                       </div>
                     </Tooltip.Content>
                   </Tooltip.Portal>
-                </Tooltip.Root>
+                </Tooltip>
               </Show>
             </span>
           </span>

@@ -1,10 +1,10 @@
 import { sentryVitePlugin } from "@sentry/vite-plugin";
-import { generateCSP } from "./csp";
+import { generateCSP } from "./csp.js";
 /**
  * Vitest extends Vite config.
  */
 import { defineConfig } from "vitest/config";
-import solidPlugin from "vite-plugin-solid";
+import solidPlugin from "@solidjs/vite-plugin";
 import path from "path";
 import wasm from "vite-plugin-wasm";
 import { viteStaticCopy } from "vite-plugin-static-copy";
@@ -36,7 +36,7 @@ export default defineConfig({
         {
           src: normalizePath(
             path.resolve(
-              __dirname,
+              import.meta.dirname,
               "node_modules/@crabnebula/file-icons/icons",
             ) + "/[!.]*",
           ),
@@ -44,19 +44,28 @@ export default defineConfig({
         },
         {
           src: normalizePath(
-            path.resolve(__dirname, "node_modules/shiki/dist/onig.wasm"),
+            path.resolve(
+              import.meta.dirname,
+              "node_modules/shiki/dist/onig.wasm",
+            ),
           ),
           dest: "./shiki/",
         },
         {
           src: normalizePath(
-            path.resolve(__dirname, "node_modules/shiki/dist/langs/") + "/*",
+            path.resolve(
+              import.meta.dirname,
+              "node_modules/shiki/dist/langs/",
+            ) + "/*",
           ),
           dest: "./shiki/languages/",
         },
         {
           src: normalizePath(
-            path.resolve(__dirname, "node_modules/shiki/dist/themes/") + "/*",
+            path.resolve(
+              import.meta.dirname,
+              "node_modules/shiki/dist/themes/",
+            ) + "/*",
           ),
           dest: "./shiki/themes/",
         },
@@ -69,7 +78,7 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      "~": path.resolve(__dirname, "./src"),
+      "~": path.resolve(import.meta.dirname, "./src"),
     },
   },
   test: {
@@ -78,6 +87,11 @@ export default defineConfig({
     transformMode: { web: [/\.[jt]sx?$/] },
     deps: {
       inline: ["@solidjs/testing-library"],
+    },
+    server: {
+      deps: {
+        inline: ["@solid-primitives/map", "@solid-primitives/trigger"],
+      },
     },
   },
 });

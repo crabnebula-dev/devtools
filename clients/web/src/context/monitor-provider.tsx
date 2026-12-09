@@ -1,12 +1,12 @@
 import {
-  type JSXElement,
+  type Element,
   createEffect,
+  createMemo,
   Show,
   createContext,
   useContext,
-  createResource,
 } from "solid-js";
-import { SetStoreFunction, createStore } from "solid-js/store";
+import { StoreSetter, createStore } from "solid-js";
 import {
   getMetadata,
   getTauriConfig,
@@ -21,12 +21,12 @@ import { initialDurations } from "~/lib/connection/monitor";
 import { loadConfigurations } from "~/lib/tauri/config/retrieve-configurations";
 
 type ProviderProps = {
-  children: JSXElement;
+  children: Element;
 };
 
 const MonitorContext = createContext<{
   monitorData: MonitorData;
-  setMonitorData: SetStoreFunction<MonitorData>;
+  setMonitorData: StoreSetter<MonitorData>;
   resetCalls: () => void;
 }>();
 
@@ -40,69 +40,92 @@ export function useMonitor() {
 export function MonitorProvider(props: ProviderProps) {
   const { connectionStore } = useConnection();
   const [monitorData, setMonitorData] = createStore(initialMonitorData);
-  const [tauriMetrics] = getTauriMetrics(connectionStore.client.tauri);
-  const [appMetadata] = getMetadata(connectionStore.client.meta);
-  const [tauriConfig] = getTauriConfig(connectionStore.client.tauri);
-  const [tauriVersions] = getVersions(connectionStore.client.tauri);
-  const [tauriConfigStore] = createResource(
-    /** The base configuration and the active tauri version have to be loaded for proper parsing */
-    () =>
-      tauriConfig() && tauriVersions()
-        ? [tauriConfig(), tauriVersions()]
-        : undefined,
-    ([tauriConfig, tauriVersions]) => {
-      return loadConfigurations(tauriConfig, tauriVersions);
+  const [tauriMetrics] = getTauriMetrics(() => connectionStore.client.tauri);
+  const [appMetadata] = getMetadata(() => connectionStore.client.meta);
+  const [tauriConfig] = getTauriConfig(() => connectionStore.client.tauri);
+  const [tauriVersions] = getVersions(() => connectionStore.client.tauri);
+  const tauriConfigStore = createMemo(async () => {
+    const sources = connectionStore.client.sources;
+    const [config, versions] = await Promise.all([
+      tauriConfig(),
+      tauriVersions(),
+    ]);
+    return config && versions
+      ? loadConfigurations(config, versions, sources)
+      : undefined;
+  });
+
+  createEffect(
+    () => tauriConfig(),
+    (config) => {
+      setMonitorData((draft) => {
+        draft.tauriConfig = config;
+      });
     },
   );
 
-  createEffect(() => {
-    setMonitorData("tauriConfig", tauriConfig());
-  });
+  createEffect(
+    () => tauriVersions(),
+    (versions) => {
+      if (versions) {
+        const schema = jsonSchemaForVersion(versions.tauri);
+        setMonitorData((draft) => {
+          draft.schema = schema;
+        });
+      }
+      setMonitorData((draft) => {
+        draft.tauriVersions = versions;
+      });
+    },
+  );
 
-  createEffect(() => {
-    const versions = tauriVersions();
-    if (versions) {
-      const schema = jsonSchemaForVersion(versions.tauri);
-      setMonitorData("schema", schema);
-    }
-    setMonitorData("tauriVersions", versions);
-  });
+  createEffect(
+    () => tauriConfigStore(),
+    (configs) => {
+      setMonitorData((draft) => {
+        draft.tauriConfigStore = { configs };
+      });
+    },
+  );
 
-  createEffect(() => {
-    const configs = tauriConfigStore();
-    setMonitorData("tauriConfigStore", { configs });
-  });
+  createEffect(
+    () => appMetadata(),
+    (metadata) => {
+      setMonitorData((draft) => {
+        draft.appMetadata = metadata;
+      });
+    },
+  );
 
-  createEffect(() => {
-    setMonitorData("appMetadata", appMetadata());
-  });
+  createEffect(
+    () => tauriMetrics(),
+    (metrics) => {
+      if (metrics) {
+        setMonitorData((draft) => {
+          draft.perf = metrics;
+        });
+      }
+    },
+  );
 
-  createEffect(() => {
-    const metrics = tauriMetrics();
-    if (metrics) {
-      setMonitorData("perf", metrics);
-    }
-  });
-
-  addStreamListeners(
-    connectionStore.stream.update,
-    setMonitorData,
-    monitorData,
+  createEffect(
+    () => connectionStore.stream.updates,
+    (subscribe) => addStreamListeners(subscribe, setMonitorData, monitorData),
   );
 
   const resetCalls = () => {
-    setMonitorData("durations", initialDurations());
+    setMonitorData((draft) => {
+      Object.assign(draft.durations, initialDurations());
+    });
 
     monitorData.spans.clear();
   };
 
   return (
     <Show when={tauriMetrics()}>
-      <MonitorContext.Provider
-        value={{ monitorData, setMonitorData, resetCalls }}
-      >
+      <MonitorContext value={{ monitorData, setMonitorData, resetCalls }}>
         {props.children}
-      </MonitorContext.Provider>
+      </MonitorContext>
     </Show>
   );
 }

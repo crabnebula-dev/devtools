@@ -1,7 +1,7 @@
-import type { JSXElement } from "solid-js";
-import { Popover } from "@kobalte/core";
+import type { Element } from "solid-js";
+import { Popover } from "@kobalte/core/popover";
 
-export function Content(props: { children: JSXElement }) {
+export function Content(props: { children: Element }) {
   return (
     <>
       <Popover.Arrow />

@@ -10,7 +10,7 @@ export function Timestamp(props: {
   return (
     <Show when={props.show}>
       <time
-        dateTime={props.processedEvent.timeDate.toISOString()}
+        datetime={props.processedEvent.timeDate.toISOString()}
         class={clsx(
           props.processedEvent.levelStyle
             ? props.processedEvent.levelStyle

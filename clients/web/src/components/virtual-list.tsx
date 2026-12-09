@@ -1,5 +1,12 @@
-import { type JSXElement, Show, For, createEffect, untrack } from "solid-js";
-import { createVirtualizer } from "@tanstack/solid-virtual";
+import {
+  type Element,
+  Show,
+  For,
+  createEffect,
+  createSignal,
+  onSettled,
+} from "solid-js";
+import { createVirtualList } from "@solid-primitives/virtual";
 import clsx from "clsx";
 
 export function VirtualList<VirtualItem>(props: {
@@ -7,17 +14,26 @@ export function VirtualList<VirtualItem>(props: {
   class?: string;
   estimateSize: number;
   overscan: number;
-  children: (item: VirtualItem, index: number) => JSXElement;
+  children: (item: VirtualItem, index: number) => Element;
   shouldAutoScroll?: boolean;
 }) {
   let virtualScrollElement: HTMLDivElement | undefined;
-  const virtualizer = createVirtualizer({
-    get count() {
-      return props.dataStream.length;
-    },
-    getScrollElement: () => virtualScrollElement ?? null,
-    estimateSize: () => props.estimateSize,
-    overscan: untrack(() => props.overscan),
+  const [rootHeight, setRootHeight] = createSignal(0);
+  const [virtual, onScroll, { measureElement }] = createVirtualList({
+    items: () => props.dataStream,
+    rootHeight,
+    estimatedRowHeight: () => props.estimateSize,
+    overscanCount: () => props.overscan,
+  });
+
+  onSettled(() => {
+    if (!virtualScrollElement) return;
+    setRootHeight(virtualScrollElement.clientHeight);
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setRootHeight(entry.contentRect.height);
+    });
+    observer.observe(virtualScrollElement);
+    return () => observer.disconnect();
   });
 
   let autoScrollStarted: number | undefined;
@@ -31,15 +47,13 @@ export function VirtualList<VirtualItem>(props: {
       !props.shouldAutoScroll ||
       justScrolledBack < 500 ||
       elapsed > 750 ||
-      !virtualizer.scrollElement?.scrollHeight
+      !virtualScrollElement?.scrollHeight
     ) {
       autoScrollStarted = undefined;
       return;
     }
 
-    virtualizer.scrollToOffset(virtualizer.scrollElement?.scrollHeight, {
-      align: "end",
-    });
+    virtualScrollElement.scrollTop = virtualScrollElement.scrollHeight;
 
     requestAnimationFrame(autoScroll);
   };
@@ -47,10 +61,6 @@ export function VirtualList<VirtualItem>(props: {
   const checkScrollDirection = (event: WheelEvent) => {
     if (event.deltaY < 0) scrolledBack = Date.now();
   };
-
-  createEffect(() => {
-    virtualizer.scrollElement?.addEventListener("wheel", checkScrollDirection);
-  });
 
   const initAutoScroll = (
     shouldAutoScroll: boolean | undefined,
@@ -60,18 +70,21 @@ export function VirtualList<VirtualItem>(props: {
     requestAnimationFrame(autoScroll);
   };
 
-  createEffect(() => {
-    initAutoScroll(props.shouldAutoScroll, props.dataStream.length);
-  });
+  createEffect(
+    () => [props.shouldAutoScroll, props.dataStream.length] as const,
+    ([shouldAutoScroll, length]) => initAutoScroll(shouldAutoScroll, length),
+  );
 
   return (
     <div
       ref={virtualScrollElement}
       class={clsx("overflow-y-auto relative", props.class)}
+      onScroll={onScroll}
+      onWheel={checkScrollDirection}
     >
       <div
         style={{
-          height: `${virtualizer.getTotalSize()}px`,
+          height: `${virtual().containerHeight}px`,
           width: "100%",
           position: "relative",
         }}
@@ -80,28 +93,18 @@ export function VirtualList<VirtualItem>(props: {
           class=""
           style={{
             position: "absolute",
-            top: 0,
+            top: `${virtual().viewerTop}px`,
             left: 0,
             width: "100%",
-            transform: `translateY(${
-              virtualizer.getVirtualItems()[0]?.start ?? 0
-            }px)`,
           }}
         >
-          <For each={virtualizer.getVirtualItems()}>
-            {(virtualRow) => {
+          <For each={virtual().visibleItems} keyed={false}>
+            {(item, index) => {
+              const itemIndex = () => virtual().firstIndex + index;
               return (
-                <li
-                  data-index={virtualRow.index}
-                  ref={(el) =>
-                    queueMicrotask(() => virtualizer.measureElement(el))
-                  }
-                >
-                  <Show when={props.dataStream[virtualRow.index]}>
-                    {props.children(
-                      props.dataStream[virtualRow.index],
-                      virtualRow.index,
-                    )}
+                <li data-index={itemIndex()} ref={measureElement}>
+                  <Show when={item()}>
+                    {props.children(item(), itemIndex())}
                   </Show>
                 </li>
               );

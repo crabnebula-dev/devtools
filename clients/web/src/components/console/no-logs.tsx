@@ -1,7 +1,7 @@
 import { Show } from "solid-js";
 import { Heading } from "../heading";
 import { LogFilterObject } from "~/lib/console/filter-logs";
-import { Button } from "@kobalte/core";
+import { Button } from "@kobalte/core/button";
 
 type Props = {
   filter: LogFilterObject;
@@ -31,12 +31,12 @@ export function NoLogs(props: Props) {
               You've also got some filters set.
               <br />
               Would you like to{" "}
-              <Button.Root
+              <Button
                 onClick={() => props.reset()}
                 class="underline underline-offset-2"
               >
                 reset them
-              </Button.Root>
+              </Button>
               ?
             </div>
           </Show>

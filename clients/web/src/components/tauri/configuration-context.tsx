@@ -2,18 +2,18 @@ import {
   createSignal,
   createContext,
   useContext,
-  type JSXElement,
+  type Element,
 } from "solid-js";
 
 type ConfigurationContextType = ReturnType<typeof makeConfigurationContext>;
 const ConfigurationContext = createContext<ConfigurationContextType>();
 
-export function ConfigurationContextProvider(props: { children: JSXElement }) {
+export function ConfigurationContextProvider(props: { children: Element }) {
   const configurationContext = makeConfigurationContext();
   return (
-    <ConfigurationContext.Provider value={configurationContext}>
+    <ConfigurationContext value={configurationContext}>
       {props.children}
-    </ConfigurationContext.Provider>
+    </ConfigurationContext>
   );
 }
 

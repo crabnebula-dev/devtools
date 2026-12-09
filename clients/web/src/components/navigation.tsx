@@ -1,5 +1,5 @@
 import { For, Show } from "solid-js";
-import { A, useParams } from "@solidjs/router";
+import { useLocation, useParams } from "@solidjs/router";
 import { useMonitor } from "~/context/monitor-provider";
 
 import * as styles from "~/css/styles.ts";
@@ -32,7 +32,8 @@ const TABS = [
 ];
 
 export function Navigation() {
-  const { host, port } = useParams();
+  const params = useParams<Record<"host" | "port", string>>();
+  const location = useLocation();
   const { monitorData } = useMonitor();
   return (
     <nav class="bg-gray-900 border-b border-b-gray-700 bg-opacity-50">
@@ -49,12 +50,12 @@ export function Navigation() {
               }
             >
               <li class="h-full">
-                <A
+                <a
                   // Maximum a11y: respond to both Enter _and_ Space
                   // Buttons natively do this, anchor links not but we
                   // want these to behave like buttons also.
                   // Ref: https://www.w3.org/WAI/ARIA/apg/patterns/button
-                  onkeydown={(e) => {
+                  onKeyDown={(e) => {
                     if (e.key !== " ") {
                       return;
                     }
@@ -63,14 +64,18 @@ export function Navigation() {
                     e.currentTarget.click();
                   }}
                   draggable={false}
-                  href={tab.url(host, port)}
-                  activeClass={styles.tabActive}
-                  inactiveClass={styles.tabInactive}
+                  href={tab.url(params.host, params.port)}
                   class={
                     styles.tab +
                     styles.genericHover +
                     styles.genericActive +
-                    styles.genericTrans
+                    styles.genericTrans +
+                    (location.pathname === tab.url(params.host, params.port) ||
+                    location.pathname.startsWith(
+                      `${tab.url(params.host, params.port)}/`,
+                    )
+                      ? styles.tabActive
+                      : styles.tabInactive)
                   }
                 >
                   <img
@@ -79,7 +84,7 @@ export function Navigation() {
                     src={`/icons/${tab.icon ? tab.icon : "new-tab"}.svg`}
                   />
                   {tab.title}
-                </A>
+                </a>
               </li>
             </Show>
           )}

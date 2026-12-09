@@ -1,4 +1,4 @@
-import { Button } from "@kobalte/core";
+import { Button } from "@kobalte/core/button";
 import { useNavigate } from "@solidjs/router";
 import { useConnection } from "~/context/connection-provider";
 import * as styles from "~/css/styles.ts";
@@ -7,7 +7,7 @@ export function DisconnectButton() {
   const { connectionStore } = useConnection();
   const goto = useNavigate();
   return (
-    <Button.Root
+    <Button
       type="button"
       id="close"
       class={
@@ -34,6 +34,6 @@ export function DisconnectButton() {
           d="M6 18L18 6M6 6l12 12"
         />
       </svg>
-    </Button.Root>
+    </Button>
   );
 }

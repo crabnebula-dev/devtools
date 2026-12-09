@@ -2,15 +2,15 @@ import {
   createEffect,
   createSignal,
   For,
-  mergeProps,
+  merge,
   Show,
-  Suspense,
+  Loading,
   untrack,
-  JSXElement,
+  Element,
 } from "solid-js";
 import { Entry } from "~/lib/proto/sources.ts";
-import { A } from "@solidjs/router";
-import { Collapsible } from "@kobalte/core";
+import { Collapsible } from "@kobalte/core/collapsible";
+import { useLocation } from "@solidjs/router";
 import CaretDown from "~/components/icons/caret-down.tsx";
 import CaretRight from "~/components/icons/caret-right.tsx";
 import { FileIcon, FolderIcon } from "~/components/icons/ide-icons";
@@ -23,6 +23,7 @@ import {
 } from "~/lib/sources/file-entries";
 import { Loader } from "~/components/loader";
 import { useMonitor } from "~/context/monitor-provider";
+import { useConnection } from "~/context/connection-provider";
 import * as styles from "~/css/styles.ts";
 
 type DirectoryProps = {
@@ -35,21 +36,24 @@ type DirectoryProps = {
 
 export function Directory(props: DirectoryProps) {
   const { monitorData } = useMonitor();
+  const { connectionStore } = useConnection();
+  const location = useLocation();
   const path = untrack(() =>
     props.parent ? `${props.parent}/${props.defaultPath}` : props.defaultPath,
   );
   const [entries, { refetch }] = awaitEntries(path);
-  createEffect((prevHealth) => {
-    const currentHealth = monitorData.health;
-    if (prevHealth === 0 && currentHealth === 1) {
-      refetch();
-    }
-    return currentHealth;
-  });
+  createEffect(
+    () => monitorData.health,
+    (currentHealth, previousHealth) => {
+      if (previousHealth === 0 && currentHealth === 1) {
+        refetch();
+      }
+    },
+  );
   const sortedEntries = () => entries()?.sort(sortByPath);
 
   return (
-    <Suspense fallback={<Loader />}>
+    <Loading fallback={<Loader />}>
       <ul class={props.class + styles.hierarchy}>
         <For each={sortedEntries()} fallback={<li>Empty</li>}>
           {(child) => {
@@ -64,10 +68,10 @@ export function Directory(props: DirectoryProps) {
                 size: props.defaultSize,
                 fileType: props.defaultFileType,
               };
-              const childProps = mergeProps(defaultProps, child);
+              const childProps = merge(defaultProps, child);
 
               return (
-                <Collapsible.Root
+                <Collapsible
                   as="li"
                   onOpenChange={(isOpen) => setIsOpen(isOpen)}
                 >
@@ -90,17 +94,22 @@ export function Directory(props: DirectoryProps) {
                       />
                     </div>
                   </Collapsible.Content>
-                </Collapsible.Root>
+                </Collapsible>
               );
             } else {
+              const href = () =>
+                `/dash/${connectionStore.host}/${connectionStore.port}/sources/${encodeFileName(
+                  absolutePath,
+                )}?sizeHint=${child.size}`;
               return (
-                <A
+                <a
                   draggable={false}
-                  href={`${encodeFileName(absolutePath)}?sizeHint=${
-                    child.size
-                  }`}
-                  activeClass={"filter saturate-1" + styles.hierarchyActive}
-                  inactiveClass={"filter saturate-[0.6] opacity-70"}
+                  href={href()}
+                  class={
+                    location.pathname === href().split("?")[0]
+                      ? "filter saturate-1" + styles.hierarchyActive
+                      : "filter saturate-[0.6] opacity-70"
+                  }
                 >
                   <TreeEntry
                     icon={<FileIcon path={child.path} />}
@@ -108,21 +117,21 @@ export function Directory(props: DirectoryProps) {
                   >
                     {child.path}
                   </TreeEntry>
-                </A>
+                </a>
               );
             }
           }}
         </For>
       </ul>
-    </Suspense>
+    </Loading>
   );
 }
 
 type TreeEntryProps = {
-  caret?: JSXElement;
-  icon: JSXElement;
+  caret?: Element;
+  icon: Element;
   isAssetOrResource: boolean;
-  children: JSXElement;
+  children: Element;
 };
 
 function TreeEntry(props: TreeEntryProps) {
