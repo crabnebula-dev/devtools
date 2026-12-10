@@ -57,7 +57,7 @@
     "@protobuf-ts/runtime-rpc": "^2.11.1",
     "@sentry/browser": "^7.120.4",
     "@sentry/vite-plugin": "^5.1",
-    "@solid-primitives/map": "^0.7.0",
+    "@solid-primitives/map": "^1.0.0",
     "@solid-primitives/script-loader": "^2.3.2",
     "@solidjs/router": "^0.12.5",
     "@tanstack/solid-virtual": "^3.13.21",
