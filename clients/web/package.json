@@ -49,7 +49,7 @@
   },
   "dependencies": {
     "@crabnebula/file-icons": "^0.1.0",
-    "@kobalte/core": "^0.12.6",
+    "@kobalte/core": "^2.0.0",
     "@kobalte/tailwindcss": "^0.9.0",
     "@protobuf-ts/grpcweb-transport": "^2.11.1",
     "@protobuf-ts/plugin": "^2.11.1",
