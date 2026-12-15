@@ -36,11 +36,11 @@ export default function Connect() {
     const ping = await checkConnection(url);
 
     if (ping.status === "error") {
-      setConnectionFailed(true);
-      setConnectionStore({
-        host,
-        port,
+      setConnectionStore((draft) => {
+        draft.host = host;
+        draft.port = port;
       });
+      setConnectionFailed(true);
       return;
     }
     navigate(`/dash/${host}/${port}/`);
@@ -143,7 +143,7 @@ export default function Connect() {
       </footer>
 
       <div class="surf-container">
-        <img class="bg-surface static" src="/bg.webp" aria-hidden />
+        <img class="bg-surface static" src="/bg.webp" aria-hidden="true" />
       </div>
 
       <ConnectionFailedDialog
