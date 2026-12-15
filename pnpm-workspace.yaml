@@ -5,3 +5,7 @@ packages:
 allowBuilds:
   '@sentry/cli': true
   esbuild: true
+
+overrides:
+  # GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g: no glob 13.x fix; @sentry/bundler-plugin-core 5.x wants ^13.0.6
+  '@sentry/bundler-plugin-core>glob': ^14.0.6
