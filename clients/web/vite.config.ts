@@ -41,6 +41,7 @@ export default defineConfig({
             ) + "/[!.]*",
           ),
           dest: "./icons/",
+          rename: { stripBase: true },
         },
         {
           src: normalizePath(
@@ -50,6 +51,7 @@ export default defineConfig({
             ),
           ),
           dest: "./shiki/",
+          rename: { stripBase: true },
         },
         {
           src: normalizePath(
@@ -59,6 +61,7 @@ export default defineConfig({
             ) + "/*",
           ),
           dest: "./shiki/languages/",
+          rename: { stripBase: true },
         },
         {
           src: normalizePath(
@@ -68,6 +71,7 @@ export default defineConfig({
             ) + "/*",
           ),
           dest: "./shiki/themes/",
+          rename: { stripBase: true },
         },
       ],
     }),
