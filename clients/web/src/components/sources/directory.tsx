@@ -101,12 +101,14 @@ export function Directory(props: DirectoryProps) {
                 `/dash/${connectionStore.host}/${connectionStore.port}/sources/${encodeFileName(
                   absolutePath,
                 )}?sizeHint=${child.size}`;
+              const isActive = () => location.pathname === href().split("?")[0];
               return (
                 <a
                   draggable={false}
                   href={href()}
+                  aria-current={isActive() ? "page" : undefined}
                   class={
-                    location.pathname === href().split("?")[0]
+                    isActive()
                       ? "filter saturate-1" + styles.hierarchyActive
                       : "filter saturate-[0.6] opacity-70"
                   }

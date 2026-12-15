@@ -29,6 +29,7 @@ function Config(props: { config: ConfigurationObject }) {
   const basePath = getTauriTabBasePath();
   const location = useLocation();
   const configHref = () => `${basePath()}/${props.config.key}/`;
+  const isConfigActive = () => location.pathname === configHref();
 
   return (
     <section
@@ -46,7 +47,8 @@ function Config(props: { config: ConfigurationObject }) {
       <a
         draggable={false}
         href={configHref()}
-        class={location.pathname === configHref() ? "text-white" : undefined}
+        aria-current={isConfigActive() ? "page" : undefined}
+        class={isConfigActive() ? "text-white" : undefined}
       >
         <Show when={props.config.error}>⚠</Show>
       </a>
@@ -56,12 +58,14 @@ function Config(props: { config: ConfigurationObject }) {
             {([name]) => {
               const href = () =>
                 `${basePath()}/${props.config.key}/${name}?size=${props.config.size}`;
+              const isActive = () => location.pathname === href().split("?")[0];
               return (
                 <a
                   draggable={false}
                   href={href()}
+                  aria-current={isActive() ? "page" : undefined}
                   class={
-                    location.pathname === href().split("?")[0]
+                    isActive()
                       ? "filter saturate-1" + styles.hierarchyActive
                       : "filter saturate-[0.1] opacity-70"
                   }
