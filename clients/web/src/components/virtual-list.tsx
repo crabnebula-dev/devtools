@@ -1,9 +1,11 @@
 import {
+  type Accessor,
   type Element,
   Show,
   For,
   createEffect,
   createSignal,
+  onCleanup,
   onSettled,
 } from "solid-js";
 import { createVirtualList } from "@solid-primitives/virtual";
@@ -14,17 +16,18 @@ export function VirtualList<VirtualItem>(props: {
   class?: string;
   estimateSize: number;
   overscan: number;
-  children: (item: VirtualItem, index: number) => Element;
+  children: (item: VirtualItem, index: Accessor<number>) => Element;
   shouldAutoScroll?: boolean;
 }) {
   let virtualScrollElement: HTMLDivElement | undefined;
   const [rootHeight, setRootHeight] = createSignal(0);
-  const [virtual, onScroll, { measureElement }] = createVirtualList({
-    items: () => props.dataStream,
-    rootHeight,
-    estimatedRowHeight: () => props.estimateSize,
-    overscanCount: () => props.overscan,
-  });
+  const [virtual, onScroll, { measureElement, unmeasureElement }] =
+    createVirtualList({
+      items: () => props.dataStream,
+      rootHeight,
+      estimatedRowHeight: () => props.estimateSize,
+      overscanCount: () => props.overscan,
+    });
 
   onSettled(() => {
     if (!virtualScrollElement) return;
@@ -98,14 +101,17 @@ export function VirtualList<VirtualItem>(props: {
             width: "100%",
           }}
         >
-          <For each={virtual().visibleItems} keyed={false}>
+          <For each={virtual().visibleItems}>
             {(item, index) => {
-              const itemIndex = () => virtual().firstIndex + index;
+              let row: HTMLLIElement | undefined;
+              const itemIndex = () => virtual().firstIndex + index();
+              createEffect(itemIndex, (currentIndex) =>
+                measureElement(row, currentIndex),
+              );
+              onCleanup(() => unmeasureElement(row));
               return (
-                <li data-index={itemIndex()} ref={measureElement}>
-                  <Show when={item()}>
-                    {props.children(item(), itemIndex())}
-                  </Show>
+                <li data-index={itemIndex()} ref={row}>
+                  <Show when={item}>{props.children(item, itemIndex)}</Show>
                 </li>
               );
             }}

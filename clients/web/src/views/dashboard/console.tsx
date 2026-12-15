@@ -105,7 +105,7 @@ export default function Console() {
           {(item, index) => (
             <LogEvent
               event={item}
-              odd={Boolean(index & 1)}
+              odd={Boolean(index() & 1)}
               showLinks={true}
               showAttributes={showAttributes()}
               showTimestamp={showTimestamp()}

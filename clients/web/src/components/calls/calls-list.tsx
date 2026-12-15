@@ -1,6 +1,5 @@
 import {
   For,
-  Show,
   createEffect,
   createMemo,
   createSignal,
@@ -90,25 +89,19 @@ export function CallsList(props: { calls: Span[] }) {
             currentSort={currentSort}
           />
           <tbody>
-            <For each={virtual().visibleItems} keyed={false}>
-              {(call, index) => {
-                return (
-                  <Show when={call()}>
-                    {(currentCall) => (
-                      <TableRow
-                        call={currentCall()}
-                        height={32}
-                        style={{
-                          height: "32px",
-                          transform: `translateY(${
-                            virtual().offsets[index] - index * 32
-                          }px)`,
-                        }}
-                      />
-                    )}
-                  </Show>
-                );
-              }}
+            <For each={virtual().visibleItems}>
+              {(call, index) => (
+                <TableRow
+                  call={call}
+                  height={32}
+                  style={{
+                    height: "32px",
+                    transform: `translateY(${
+                      virtual().offsets[index()] - index() * 32
+                    }px)`,
+                  }}
+                />
+              )}
             </For>
           </tbody>
         </table>

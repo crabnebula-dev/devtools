@@ -21,7 +21,7 @@ export function AssociatedLogs(props: { logs: ILogEvent[] }) {
               event={item}
               showAttributes={true}
               showTimestamp={true}
-              odd={index % 2 == 0}
+              odd={index() % 2 == 0}
             />
           )}
         </VirtualList>
