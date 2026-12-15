@@ -15,7 +15,7 @@
     "format": "prettier --write --cache .",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "check-licenses": "license-checker --summary --onlyAllow='MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause' --excludePackages='spa-client@0.0.0'",
+    "check-licenses": "node scripts/check-licenses.mjs",
     "test": "cross-env TZ=UTC pnpm proto && vitest"
   },
   "devDependencies": {
@@ -35,7 +35,6 @@
     "eslint-plugin-solid": "^0.20.0",
     "globals": "^17.4.0",
     "jsdom": "^28.1",
-    "license-checker": "^25.0.1",
     "postcss": "^8.5.26",
     "prettier": "^3.8.1",
     "tailwindcss": "^3.4.19",
