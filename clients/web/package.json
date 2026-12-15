@@ -22,7 +22,6 @@
     "@eslint/js": "^10.0.1",
     "@protobuf-ts/protoc": "^2.11.1",
     "@shikijs/transformers": "^1.29.2",
-    "@solidjs/testing-library": "1.0.0-rc.2",
     "@solidjs/vite-plugin": "^3.0.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@types/testing-library__jest-dom": "^5.14.9",

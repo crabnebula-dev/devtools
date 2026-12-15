@@ -84,10 +84,6 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
-    transformMode: { web: [/\.[jt]sx?$/] },
-    deps: {
-      inline: ["@solidjs/testing-library"],
-    },
     server: {
       deps: {
         inline: ["@solid-primitives/map", "@solid-primitives/trigger"],
