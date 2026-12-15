@@ -1,17 +1,17 @@
 import { Show } from "solid-js";
 import { Detail } from "./detail-pane/detail";
 import { Heading } from "../heading";
-import { useSearchParams } from "@solidjs/router";
+import { useLocation } from "@solidjs/router";
 import { useMonitor } from "~/context/monitor-provider";
 
 export function CallDetailPane() {
-  const [searchParams] = useSearchParams();
+  const location = useLocation();
   const { monitorData } = useMonitor();
 
-  const call = () =>
-    searchParams.span
-      ? monitorData.spans.get(BigInt(searchParams.span))
-      : undefined;
+  const call = () => {
+    const spanId = new URLSearchParams(location.search).get("span");
+    return spanId ? monitorData.spans.get(BigInt(spanId)) : undefined;
+  };
 
   return (
     <Show

@@ -20,7 +20,7 @@ export function generateCSP(isDev = false, fathomUrl) {
         : [SELF, WASM_UNSAFE_EVAL, fathomHost].filter(Boolean),
       "style-src": [SELF, UNSAFE_INLINE],
       "connect-src": [SELF, "127.0.0.1", "127.0.0.1:*", "ws://localhost:5173/"],
-      "img-src": [SELF, fathomHost].filter(Boolean),
+      "img-src": [SELF, "blob:", fathomHost].filter(Boolean),
       "object-src": [NONE],
       ...(isDev
         ? {}

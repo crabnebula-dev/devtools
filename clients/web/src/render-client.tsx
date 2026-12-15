@@ -1,4 +1,4 @@
-import { render } from "solid-js/web";
+import { render } from "@solidjs/web";
 import "~/css/global.css";
 import Entry from "./entry";
 import * as Sentry from "@sentry/browser";

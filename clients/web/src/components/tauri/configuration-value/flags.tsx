@@ -16,9 +16,11 @@ export function Flags(props: { key: string; value: boolean | string }) {
       <Switch>
         <Match
           when={isDefaultValue(localSchema(), props.value) && isInConfig()}
-        />
+        >
+          {null}
+        </Match>
 
-        <Match when={isDefaultValue(localSchema(), props.value)} />
+        <Match when={isDefaultValue(localSchema(), props.value)}>{null}</Match>
 
         <Match when={isInConfig()}>
           <span class="text-base fill-yellow text-[#fb2]">*</span>

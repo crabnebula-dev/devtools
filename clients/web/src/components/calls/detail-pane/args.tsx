@@ -31,30 +31,32 @@ export function Args(props: { call: Span }) {
       <table>
         <tbody>
           {" "}
-          <For each={values()}>
+          <For each={values()} keyed={false}>
             {(arg) => {
+              const entries = () => {
+                const value = arg();
+                return Object.entries(
+                  typeof value === "string" ? JSON.parse(value) : value,
+                );
+              };
               return (
-                <For
-                  each={Object.entries(
-                    typeof arg === "string" ? JSON.parse(arg) : arg,
-                  )}
-                >
-                  {([key, value]) => (
+                <For each={entries()} keyed={([key]) => key}>
+                  {(entry) => (
                     <Show
                       when={
                         !["cmd", "callback", "error", "__tauriModule"].includes(
-                          key,
+                          entry()[0],
                         )
                       }
                     >
                       <tr class="even:bg-nearly-invisible">
-                        <Show when={key}>
-                          <td class="py-1 px-4 font-bold">{key}</td>
+                        <Show when={entry()[0]}>
+                          <td class="py-1 px-4 font-bold">{entry()[0]}</td>
                         </Show>
                         <td class="py-1 px-4">
-                          {typeof value === "object"
-                            ? JSON.stringify(value)
-                            : String(value)}
+                          {typeof entry()[1] === "object"
+                            ? JSON.stringify(entry()[1])
+                            : String(entry()[1])}
                         </td>
                       </tr>
                     </Show>

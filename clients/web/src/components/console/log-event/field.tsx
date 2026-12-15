@@ -1,7 +1,7 @@
 import { Field as IField } from "~/lib/proto/common";
 import { processFieldValue } from "~/lib/span/process-field-value";
 import { shortenLogFilePath, makeBreakable } from "~/lib/formatters";
-import { Tooltip } from "@kobalte/core";
+import { Tooltip } from "@kobalte/core/tooltip";
 
 export function Field(props: { field: IField }) {
   // HACK: overflow isn't handled nicely right now.
@@ -29,7 +29,7 @@ export function Field(props: { field: IField }) {
         {strVal()}
       </span>
       <span class="hidden group-hover:flex flex-row absolute bg-gray-950/75 -right-6 -top-2 z-10 p-1">
-        <Tooltip.Root>
+        <Tooltip>
           <Tooltip.Trigger>
             <button
               onClick={() => navigator.clipboard.writeText(fullStrVal())}
@@ -49,7 +49,7 @@ export function Field(props: { field: IField }) {
               </div>
             </Tooltip.Content>
           </Tooltip.Portal>
-        </Tooltip.Root>
+        </Tooltip>
       </span>
     </span>
   );

@@ -1,7 +1,6 @@
 import { getEntryBytes } from "~/lib/sources/file-entries";
 import { bytesToText } from "~/lib/code-highlight";
 import type { SourcesClient } from "~/lib/proto/sources.client";
-import { useConnection } from "~/context/connection-provider";
 import { useMonitor } from "~/context/monitor-provider";
 import { TauriConfig } from "./tauri-conf";
 import {
@@ -47,15 +46,15 @@ export async function loadConfigurations(
     | Record<"package" | "plugins" | "tauri" | "build", object>
     | undefined,
   tauriVersions: Versions,
+  client: SourcesClient,
 ) {
-  const { connectionStore } = useConnection();
   const tauriVersion = tauriVersions?.tauri ?? "1";
   const zodSchema = zodSchemaForVersion(tauriVersion);
 
   const configurations = (
     await readListOfConfigurations(
       possibleConfigurationFiles,
-      connectionStore.client.sources,
+      client,
       zodSchema,
     )
   ).filter(notEmpty);

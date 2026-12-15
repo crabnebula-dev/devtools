@@ -1,19 +1,19 @@
-import { AlertDialog } from "@kobalte/core";
-import { JSXElement } from "solid-js";
-import { mergeProps } from "solid-js";
+import { AlertDialog } from "@kobalte/core/alert-dialog";
+import { Element } from "solid-js";
+import { merge } from "solid-js";
 import { Signal, createSignal, untrack } from "solid-js";
 
 type Props = {
-  children: JSXElement;
-  title: JSXElement;
-  buttons: JSXElement;
-  belowTheFold?: JSXElement;
+  children: Element;
+  title: Element;
+  buttons: Element;
+  belowTheFold?: Element;
   defaultOpen?: boolean;
   open?: Signal<boolean>;
 };
 
 export function Dialog(p: Props) {
-  const props = mergeProps({ defaultOpen: true }, p);
+  const props = merge({ defaultOpen: true }, p);
 
   const configuredOpen = untrack(() => props.open);
   const [open, setOpen] = configuredOpen
@@ -23,7 +23,7 @@ export function Dialog(p: Props) {
       createSignal(props.defaultOpen);
 
   return (
-    <AlertDialog.Root
+    <AlertDialog
       defaultOpen={props.defaultOpen}
       open={open()}
       onOpenChange={setOpen}
@@ -31,7 +31,7 @@ export function Dialog(p: Props) {
       preventScroll
     >
       <Content {...props}>{props.children}</Content>
-    </AlertDialog.Root>
+    </AlertDialog>
   );
 }
 

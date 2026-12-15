@@ -1,4 +1,4 @@
-import { type JSXElement, onMount, onCleanup, For, untrack } from "solid-js";
+import { type Element, onSettled, onCleanup, For, untrack } from "solid-js";
 import { clsx } from "clsx";
 import Split from "split.js";
 import {
@@ -9,7 +9,7 @@ import {
 type WrapperProps = {
   class?: string;
   defaultPrefix: string;
-  children: JSXElement[];
+  children: Element[];
   initialSizes: number[];
   defaultMinSizes: number[];
   gutterSize?: number;
@@ -31,7 +31,7 @@ export function SplitPane(props: WrapperProps) {
 
   let splitInstance: Split.Instance;
 
-  onMount(() => {
+  onSettled(() => {
     splitInstance = Split(paneIds, {
       sizes,
       minSize: defaultMinSizes,

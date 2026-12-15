@@ -2,7 +2,7 @@ import type { Span } from "~/lib/connection/monitor";
 import clsx from "clsx";
 import { Show, For, createSignal, onCleanup, createEffect } from "solid-js";
 import { getTime } from "~/lib/formatters";
-import type { JSX } from "solid-js/h/jsx-runtime";
+import type { JSX } from "@solidjs/web";
 import { computeSlices } from "~/lib/span/normalize-spans";
 import {
   computeColorClassName,
@@ -49,13 +49,15 @@ export function TableRow(props: {
     if (lastRequest) cancelAnimationFrame(lastRequest);
   });
 
-  createEffect(() => {
-    // If the connection goes bad we make sure to remove the unclosed spans from their pending state
-    if (monitorData.health === 0 && lastRequest) {
-      setTimePassed(-1);
-      cancelAnimationFrame(lastRequest);
-    }
-  });
+  createEffect(
+    () => monitorData.health,
+    (health) => {
+      if (health === 0 && lastRequest) {
+        setTimePassed(-1);
+        cancelAnimationFrame(lastRequest);
+      }
+    },
+  );
 
   return (
     <tr
@@ -121,7 +123,10 @@ export function TableRow(props: {
               {(slice) => (
                 <div
                   class="absolute top-0 left-0 bg-black bg-opacity-10 h-full"
-                  style={slice}
+                  style={{
+                    width: `${slice.width}%`,
+                    "margin-left": `${slice.marginLeft}%`,
+                  }}
                 />
               )}
             </For>

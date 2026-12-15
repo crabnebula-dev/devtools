@@ -1,4 +1,4 @@
-import { Popover } from "@kobalte/core";
+import { Popover } from "@kobalte/core/popover";
 import { Row } from "./popover/tool-tip/row";
 import { Content } from "./popover/tool-tip/content";
 import { getDetailedTime } from "~/lib/formatters";
@@ -13,7 +13,7 @@ export function Slice(props: {
   };
 }) {
   return (
-    <Popover.Root>
+    <Popover>
       <Popover.Trigger
         class="absolute bg-teal-500 top-0 left-0 h-full hover:bg-teal-300"
         style={{
@@ -43,6 +43,6 @@ export function Slice(props: {
           </Content>
         </Popover.Content>
       </Popover.Portal>
-    </Popover.Root>
+    </Popover>
   );
 }

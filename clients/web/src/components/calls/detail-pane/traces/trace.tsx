@@ -4,7 +4,7 @@ import {
   computeWaterfallStyle,
   computeSlices,
 } from "~/lib/span/normalize-spans";
-import { Popover } from "@kobalte/core";
+import { Popover } from "@kobalte/core/popover";
 import clsx from "clsx";
 import { useSearchParams } from "@solidjs/router";
 import { determineCallColor } from "~/lib/calls/determine-call-color";
@@ -24,7 +24,7 @@ export function Trace(props: {
   const [, setSearchParams] = useSearchParams();
 
   return (
-    <Popover.Root>
+    <Popover>
       <Popover.Trigger
         class="even:bg-nearly-invisible cursor-pointer hover:bg-[#ffffff05] even:hover:bg-[#ffffff10]"
         as="tr"
@@ -63,6 +63,6 @@ export function Trace(props: {
       <Popover.Portal>
         <Content span={props.span} />
       </Popover.Portal>
-    </Popover.Root>
+    </Popover>
   );
 }

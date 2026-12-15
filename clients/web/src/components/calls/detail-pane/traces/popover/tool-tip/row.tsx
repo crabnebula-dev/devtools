@@ -1,6 +1,6 @@
-import { type JSXElement, Show } from "solid-js";
+import { type Element, Show } from "solid-js";
 
-export function Row(props: { title: string; children?: JSXElement }) {
+export function Row(props: { title: string; children?: Element }) {
   return (
     <tr class="grid grid-cols-2 text-left">
       <th class={props.children ? "" : "col-span-2"}>{props.title}</th>

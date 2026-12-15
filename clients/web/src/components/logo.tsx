@@ -7,7 +7,7 @@ export function Logo() {
         width="385"
         class="max-w-full"
         height="76"
-        aria-hidden
+        aria-hidden="true"
         viewBox="0 0 745 176"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"

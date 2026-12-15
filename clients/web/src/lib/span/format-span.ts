@@ -16,7 +16,8 @@ export function formatSpan(
 
   const spanMetadata = metadata.get(spanEvent.metadataId);
 
-  const [children, setChildren] = createSignal<Span[]>([]);
+  let children: Span[] = [];
+  const [childrenVersion, setChildrenVersion] = createSignal(0);
   const [ipcData, setIpcData] = createSignal<IpcData>();
   const span: Span = {
     id: spanEvent.id,
@@ -33,10 +34,14 @@ export function formatSpan(
     duration: -1,
     isProcessing: true,
     get children() {
-      return children();
+      childrenVersion();
+      return children;
     },
     set children(spans: Span[]) {
-      setChildren(spans);
+      if (children === spans) return;
+      // The tree is updated synchronously; the signal only notifies readers.
+      children = spans;
+      setChildrenVersion((version) => version + 1);
     },
     get ipcData(): IpcData | undefined {
       return ipcData();

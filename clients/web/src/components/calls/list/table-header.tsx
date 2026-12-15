@@ -1,6 +1,6 @@
 import { SortCaret } from "../tool-bar/sort-caret";
 import { For, Show } from "solid-js";
-import type { SetStoreFunction } from "solid-js/store";
+import type { StoreSetter } from "solid-js";
 import type {
   SortColumn,
   CurrentSort,
@@ -29,17 +29,18 @@ const columns: Column[] = [
 ];
 
 export function TableHeader(props: {
-  setCurrentSort: SetStoreFunction<CurrentSort>;
+  setCurrentSort: StoreSetter<CurrentSort>;
   currentSort: { column: SortColumn; direction: SortDirection };
 }) {
   const sortColumn = (column: SortColumn) => {
-    props.setCurrentSort({
-      column,
-      direction:
-        props.currentSort.column.name === column.name &&
-        props.currentSort.direction === "asc"
-          ? "desc"
-          : "asc",
+    const direction =
+      props.currentSort.column.name === column.name &&
+      props.currentSort.direction === "asc"
+        ? "desc"
+        : "asc";
+    props.setCurrentSort((draft) => {
+      draft.column = column;
+      draft.direction = direction;
     });
   };
 
@@ -56,7 +57,7 @@ export function TableHeader(props: {
           {(column) => {
             return (
               <th
-                tabIndex="0"
+                tabindex="0"
                 onKeyDown={(e) => {
                   if (
                     [" ", "Enter"].includes(e.key) &&

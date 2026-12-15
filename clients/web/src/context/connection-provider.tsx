@@ -1,12 +1,11 @@
 import {
-  JSXElement,
+  Element,
   createContext,
-  onCleanup,
-  untrack,
+  createEffect,
   useContext,
-  createResource,
+  createMemo,
   Show,
-  Suspense,
+  Loading,
 } from "solid-js";
 import { ErrorRoot } from "~/components/errors/error-root";
 import { setup, checkConnection } from "~/lib/connection/transport";
@@ -15,7 +14,7 @@ import { Loader } from "~/components/loader";
 type ProviderProps = {
   host: string;
   port: string;
-  children: JSXElement;
+  children: Element;
 };
 
 const ConnectionContext = createContext<ReturnType<typeof setup>>();
@@ -23,33 +22,34 @@ const ConnectionContext = createContext<ReturnType<typeof setup>>();
 export function useConnection() {
   const ctx = useContext(ConnectionContext);
 
-  if (!ctx) throw new Error("can not find ConnectionContext.Provider");
+  if (!ctx) throw new Error("can not find ConnectionContext");
   return ctx;
 }
 
 export function ConnectionProvider(props: ProviderProps) {
-  const url = untrack(() => `http://${props.host}:${props.port}`);
-
   const fetchConnection = async () => {
+    const host = props.host;
+    const port = props.port;
+    const url = `http://${host}:${port}`;
     const ping = (await checkConnection(url)).status;
 
     if (!(ping === "success")) {
       return undefined;
     }
 
-    return setup(url, props.host, props.port);
+    return setup(url, host, port);
   };
 
-  const [connection] = createResource(fetchConnection);
+  const connection = createMemo(fetchConnection);
 
-  onCleanup(() => {
-    if (connection.state === "ready")
-      connection()?.connectionStore.abortController.abort();
+  createEffect(connection, (value) => () => {
+    value?.connectionStore.abortController.abort();
   });
 
   return (
-    <Suspense fallback={<Loader />}>
+    <Loading fallback={<Loader />}>
       <Show
+        keyed
         when={connection()}
         fallback={
           <ErrorRoot
@@ -59,11 +59,11 @@ export function ConnectionProvider(props: ProviderProps) {
         }
       >
         {(resolvedConnection) => (
-          <ConnectionContext.Provider value={resolvedConnection()}>
+          <ConnectionContext value={resolvedConnection}>
             {props.children}
-          </ConnectionContext.Provider>
+          </ConnectionContext>
         )}
       </Show>
-    </Suspense>
+    </Loading>
   );
 }

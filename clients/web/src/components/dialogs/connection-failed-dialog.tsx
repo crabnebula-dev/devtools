@@ -1,5 +1,5 @@
 import { Dialog } from "~/base-components/dialog";
-import { AlertDialog } from "@kobalte/core";
+import { AlertDialog } from "@kobalte/core/alert-dialog";
 import { Signal } from "solid-js";
 import { BraveWarning } from "../warnings/brave-warning";
 import { Troubleshooting } from "../warnings/troubleshooting";
@@ -20,6 +20,7 @@ export function ConnectionFailedDialog(props: Props) {
       buttons={
         <>
           <AlertDialog.CloseButton
+            aria-label="Retry"
             class="border border-neutral-400 hover:bg-neutral-800 hover:border-neutral-100 text-white text-lg py-2 px-4 rounded focus:outline-dashed focus:outline-white focus:outline-offset-2"
             onClick={() => {
               props.retry(props.host, props.port);

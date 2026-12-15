@@ -1,5 +1,5 @@
 import { Dialog } from "~/base-components/dialog";
-import { AlertDialog } from "@kobalte/core";
+import { AlertDialog } from "@kobalte/core/alert-dialog";
 
 export function SafariNotSupportedDialog() {
   const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);

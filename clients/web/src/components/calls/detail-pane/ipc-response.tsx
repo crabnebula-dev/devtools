@@ -1,4 +1,4 @@
-import { Show, Suspense } from "solid-js";
+import { Show, Loading } from "solid-js";
 import { Loader } from "~/components/loader";
 import { CodeHighlighter } from "~/components/code-highlighter";
 
@@ -9,9 +9,9 @@ export function IpcResponse(props: { response: string | null | undefined }) {
         <div class="grid gap-2">
           <h2 class="text-xl p-4">Response</h2>
           <pre class="bg-black rounded max-w-full max-h-[250px] overflow-auto">
-            <Suspense fallback={<Loader />}>
+            <Loading fallback={<Loader />}>
               <CodeHighlighter text={raw()} lang="rust" />
-            </Suspense>
+            </Loading>
           </pre>
         </div>
       )}

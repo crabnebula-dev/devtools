@@ -1,23 +1,23 @@
 import { UnknownView } from "~/components/sources/unknown-view.tsx";
 import { ImageView } from "~/components/sources/image-view.tsx";
-import { Match, Show, Suspense, Switch, createMemo } from "solid-js";
-import { useParams, useSearchParams } from "@solidjs/router";
+import { Match, Show, Loading, Switch, createMemo } from "solid-js";
+import { useLocation, useParams } from "@solidjs/router";
 import { decodeFileName, guessContentType } from "~/lib/sources/file-entries";
 import CodeView from "./code-view";
 import { Loader } from "~/components/loader";
 import type { SupportedLanguages } from "~/lib/code-highlight";
 import { Heading } from "../heading";
-import { useLocation } from "@solidjs/router";
 
 export function SourcePane() {
   const params = useParams<Record<"source", string>>();
   const filePath = () => decodeFileName(params.source);
-  const [searchParams] = useSearchParams();
+  const location = useLocation();
 
   const contentType = () => guessContentType(filePath());
-  const sizeHint = () => parseInt(searchParams.sizeHint ?? "0");
-
-  const location = useLocation();
+  const sizeHint = () => {
+    const value = new URLSearchParams(location.search).get("sizeHint");
+    return parseInt(value ?? "0");
+  };
 
   const highlightedLine = createMemo(() =>
     parseInt(location.hash.replace("#", "")),
@@ -34,7 +34,7 @@ export function SourcePane() {
         </div>
       }
     >
-      <Suspense fallback={<Loader />}>
+      <Loading fallback={<Loader />}>
         <Show when={contentType()} fallback={<UnknownView path={filePath()} />}>
           {(resolvedContentType) => (
             <Switch fallback={<UnknownView path={filePath()} />}>
@@ -55,13 +55,13 @@ export function SourcePane() {
                 <ImageView
                   path={filePath()}
                   size={sizeHint()}
-                  type={resolvedContentType().replace("image/", "")}
+                  type={resolvedContentType()}
                 />
               </Match>
             </Switch>
           )}
         </Show>
-      </Suspense>
+      </Loading>
     </Show>
   );
 }

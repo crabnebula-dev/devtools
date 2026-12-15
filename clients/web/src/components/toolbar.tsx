@@ -1,9 +1,9 @@
-import { JSXElement } from "solid-js";
+import { Element } from "solid-js";
 
 import * as styles from "~/css/styles";
 
 type Props = {
-  children: JSXElement;
+  children: Element;
 };
 
 export const Toolbar = (props: Props) => (

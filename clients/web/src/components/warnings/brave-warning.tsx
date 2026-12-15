@@ -1,4 +1,4 @@
-import { JSXElement, Show } from "solid-js";
+import { Element, Show } from "solid-js";
 import { Info } from "../icons/info";
 
 // The Brave browser exports a navigator function to determine whether we are using it.
@@ -45,6 +45,6 @@ export function BraveWarning() {
   );
 }
 
-function Highlight(props: { children: JSXElement }) {
+function Highlight(props: { children: Element }) {
   return <strong class="bg-slate-800 px-1 rounded-sm">{props.children}</strong>;
 }

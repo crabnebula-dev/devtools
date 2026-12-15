@@ -1,5 +1,4 @@
-import { type JSXElement, Show } from "solid-js";
-import { A } from "@solidjs/router";
+import { type Element, Show } from "solid-js";
 import { encodeFileName } from "~/lib/sources/file-entries";
 import { useConnection } from "~/context/connection-provider";
 
@@ -7,13 +6,9 @@ export function MaybeLinkedSource(props: {
   maybeRelativePath?: string;
   lineNumber?: number;
   class: string;
-  children: JSXElement;
+  children: Element;
 }) {
-  const {
-    connectionStore: { host, port },
-  } = useConnection();
-
-  const baseSources = `/dash/${host}/${port}/sources/`;
+  const { connectionStore } = useConnection();
 
   return (
     <Show
@@ -21,16 +16,16 @@ export function MaybeLinkedSource(props: {
       fallback={<span class={props.class}>{props.children}</span>}
     >
       {(path) => (
-        <A
+        <a
           href={
-            baseSources +
+            `/dash/${connectionStore.host}/${connectionStore.port}/sources/` +
             encodeFileName(path()) +
             (props.lineNumber ? `#${props.lineNumber}` : "")
           }
           class={props.class}
         >
           {props.children}
-        </A>
+        </a>
       )}
     </Show>
   );
