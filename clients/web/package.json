@@ -23,8 +23,6 @@
     "@protobuf-ts/protoc": "^2.11.1",
     "@shikijs/transformers": "^1.29.2",
     "@solidjs/vite-plugin": "^3.0.1",
-    "@testing-library/jest-dom": "^6.9.1",
-    "@types/testing-library__jest-dom": "^5.14.9",
     "@typescript-eslint/eslint-plugin": "^8.56",
     "@typescript-eslint/parser": "^8.56",
     "autoprefixer": "^10.4.27",
