@@ -29,7 +29,7 @@
     "content-security-policy-builder": "^2.3.0",
     "cross-env": "^7.0.3",
     "eslint": "^9.35",
-    "eslint-config-prettier": "^9.1.2",
+    "eslint-config-prettier": "^10.0.0",
     "eslint-plugin-solid": "^0.20.0",
     "globals": "^17.4.0",
     "jsdom": "^31.0.0",
