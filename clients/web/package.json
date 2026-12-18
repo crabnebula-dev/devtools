@@ -60,7 +60,7 @@
     "@solidjs/web": "^2.0.5",
     "clsx": "^2.1.1",
     "csp_evaluator": "^1.1.5",
-    "json-schema-library": "^9.3.5",
+    "json-schema-library": "^11.0.0",
     "micromark": "^4.0.3",
     "shiki": "^1.29.2",
     "solid-js": "^2.0.5",
