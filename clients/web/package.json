@@ -27,7 +27,7 @@
     "@typescript-eslint/parser": "^8.56",
     "autoprefixer": "^10.4.27",
     "content-security-policy-builder": "^2.3.0",
-    "cross-env": "^7.0.3",
+    "cross-env": "^10.0.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-solid": "^0.20.0",
