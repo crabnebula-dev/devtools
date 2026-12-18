@@ -149,6 +149,8 @@ export function addStreamListeners(
     );
 
     const logsUpdate = update.logsUpdate;
+    const activeSpan = Sentry.getActiveSpan();
+    const rootSpan = activeSpan && Sentry.getRootSpan(activeSpan);
 
     const errorEventParents = new Set(
       update.logsUpdate?.logEvents
@@ -160,10 +162,9 @@ export function addStreamListeners(
       setMonitorData((draft) => {
         updateLogs(draft.logs, logsUpdate.logEvents);
       });
-      Sentry.setMeasurement(
+      rootSpan?.setAttribute(
         "droppedLogEvents",
         Number(logsUpdate.droppedEvents),
-        "none",
       );
     }
 
@@ -181,10 +182,9 @@ export function addStreamListeners(
         );
         Object.assign(draft.durations, durations);
       });
-      Sentry.setMeasurement(
+      rootSpan?.setAttribute(
         "droppedSpanEvents",
         Number(spansUpdate.droppedEvents),
-        "none",
       );
     }
   });
