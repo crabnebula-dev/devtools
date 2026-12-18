@@ -3,8 +3,7 @@ use devtools_wire_format::logs::LogEvent;
 use devtools_wire_format::spans::SpanEvent;
 use devtools_wire_format::{instrument, logs, spans, NewMetadata};
 use futures::FutureExt;
-use ringbuf::consumer::Consumer;
-use ringbuf::traits::{Observer, RingBuffer};
+use ringbuf::traits::Observer;
 use ringbuf::HeapRb;
 use std::mem;
 use std::sync::atomic::Ordering;
@@ -333,13 +332,13 @@ impl<T, const CAP: usize> EventBuf<T, CAP> {
 
     /// Returns an iterator over all events that were not sent yet.
     pub fn take_unsent(&mut self) -> impl Iterator<Item = &T> {
-        let iter = self.inner.iter().skip(self.sent);
+        let sent = self.sent;
         self.sent = self.inner.occupied_len();
-        iter
+        self.inner.iter().skip(sent)
     }
 
     /// Returns an iterator over all events in the buffer.
-    pub fn iter(&self) -> impl Iterator<Item = &T> {
+    pub fn iter(&mut self) -> impl Iterator<Item = &T> {
         self.inner.iter()
     }
 }
