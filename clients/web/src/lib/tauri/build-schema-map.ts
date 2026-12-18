@@ -1,20 +1,13 @@
-import { Draft07, JsonSchema, JsonPointer } from "json-schema-library";
+import { compileSchema, draft2019, type JsonSchema } from "json-schema-library";
 
 export function buildSchemaMap(baseSchema: JsonSchema, data: object) {
-  const jsonSchema = new Draft07(baseSchema);
-  const map = new Map();
+  // v11's Draft 7 traversal skips $refs inside Tauri's allOf wrappers.
+  const root = compileSchema(baseSchema, { drafts: [draft2019] });
+  const map = new Map<string, JsonSchema>();
 
-  const buildMap = (
-    schema: JsonSchema,
-    value: unknown,
-    pointer: JsonPointer,
-  ) => {
-    //schema = jsonSchema.compileSchema(schema);
-    pointer = pointer.replace("#/", "").replace("#", "").replaceAll("/", ".");
-    map.set(pointer, schema);
-  };
-
-  jsonSchema.each(data, buildMap);
+  for (const { pointer, node } of root.toDataNodes(data)) {
+    map.set(pointer.slice(2).replaceAll("/", "."), node.schema);
+  }
 
   return map;
 }
