@@ -6,6 +6,10 @@
   "rangeStrategy": "replace",
   "packageRules": [
     {
+      "matchPackageNames": ["dtolnay/rust-toolchain"],
+      "enabled": false
+    },
+    {
       "matchPackageNames": ["*"],
       "semanticCommitType": "chore",
       "minimumReleaseAge": "3 days"
