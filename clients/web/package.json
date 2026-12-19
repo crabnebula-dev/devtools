@@ -21,7 +21,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@protobuf-ts/protoc": "^2.11.1",
-    "@shikijs/transformers": "^1.29.2",
+    "@shikijs/transformers": "^4.0.0",
     "@solidjs/vite-plugin": "^3.0.1",
     "@typescript-eslint/eslint-plugin": "^8.56",
     "@typescript-eslint/parser": "^8.56",
@@ -62,7 +62,7 @@
     "csp_evaluator": "^1.1.5",
     "json-schema-library": "^11.6.16",
     "micromark": "^4.0.3",
-    "shiki": "^1.29.2",
+    "shiki": "^4.0.0",
     "solid-js": "^2.0.5",
     "split.js": "^1.6.5",
     "tailwind-scrollbar": "^4.0.0",
