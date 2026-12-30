@@ -11,7 +11,8 @@ import { FilterToggle } from "~/components/filter-toggle";
 import { Toolbar } from "~/components/toolbar";
 import { useMonitor } from "~/context/monitor-provider";
 import { createStore } from "solid-js";
-import { LogFilterObject, filterLogs } from "~/lib/console/filter-logs";
+import { LogFilterObject } from "~/lib/console/filter-logs";
+import { createIncrementalLogFilter } from "~/lib/console/incremental-log-filter";
 import { LogLevelFilter } from "~/components/console/log-level-filter";
 import { NoLogs } from "~/components/console/no-logs";
 import { LogEvent } from "~/components/console/log-event";
@@ -52,15 +53,14 @@ export default function Console() {
 
   const [filter, setFilter] = createStore<LogFilterObject>(initialFilters());
 
+  const filterNewLogs = createIncrementalLogFilter();
   const filteredLogs = createMemo(() =>
-    filterLogs(
+    filterNewLogs(
       untrack(() => monitorData),
       filter,
       monitorData.logs,
     ),
   );
-
-  // If there is new logs coming in, we only want to perform filtering on the newly received logs
 
   const resetFilter = () => setFilter(initialFilters);
 
