@@ -210,6 +210,11 @@ impl Aggregator {
                     .push_overwrite(SpanEvent::span_recorded(&span_id, fields));
             }
         }
+
+        // the next event would overwrite one that no client has received yet
+        if !self.watchers.is_empty() && (self.logs.all_unsent() || self.spans.all_unsent()) {
+            self.publish();
+        }
     }
 
     fn log_update(&mut self, include: Include) -> logs::Update {
@@ -328,6 +333,11 @@ impl<T, const CAP: usize> EventBuf<T, CAP> {
         if self.inner.push_overwrite(item).is_some() {
             self.sent = self.sent.saturating_sub(1);
         }
+    }
+
+    /// Whether the buffer is full of events that were not sent yet.
+    pub fn all_unsent(&self) -> bool {
+        self.sent == 0 && self.inner.occupied_len() == CAP
     }
 
     /// Returns an iterator over all events that were not sent yet.
@@ -461,5 +471,40 @@ mod test {
         assert_eq!(log_events, 1);
         // new, enter, exit and close
         assert_eq!(span_events, 4);
+    }
+
+    #[tokio::test]
+    async fn burst_between_publishes_reaches_connected_client() {
+        let shared = Arc::new(Shared::default());
+        let (evt_tx, evt_rx) = mpsc::channel(8192);
+        let (_cmd_tx, cmd_rx) = mpsc::channel(1);
+
+        let layer = Layer::new(shared.clone(), evt_tx);
+        let mut mf = Aggregator::new(shared, evt_rx, cmd_rx);
+
+        let (client_tx, mut client_rx) = mpsc::channel(64);
+        mf.attach_watcher(Watcher { tx: client_tx }).await;
+
+        let _guard = tracing_subscriber::registry().with(layer).set_default();
+
+        for i in 0..600 {
+            tracing::debug!(i, "an event!");
+            tracing::debug_span!("a span").in_scope(|| {});
+        }
+
+        while let Ok(event) = mf.events.try_recv() {
+            mf.update_state(event);
+        }
+        mf.publish();
+        drop(mf);
+
+        let mut log_events = 0;
+        let mut span_events = 0;
+        while let Some(Ok(update)) = client_rx.recv().await {
+            log_events += update.logs_update.unwrap().log_events.len();
+            span_events += update.spans_update.unwrap().span_events.len();
+        }
+
+        assert_eq!((log_events, span_events), (600, 4 * 600));
     }
 }
